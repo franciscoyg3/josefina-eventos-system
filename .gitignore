@@ -3,7 +3,7 @@
 # Docs and planning files
 *.pdf
 *.docx
-planning.md
+*planning*.md
 
 # dependencies
 /node_modules
