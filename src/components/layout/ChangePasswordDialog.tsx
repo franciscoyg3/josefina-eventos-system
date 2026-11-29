@@ -12,6 +12,9 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { useForm } from "react-hook-form";
+import { ChangePasswordSchema, changePasswordData } from "@/lib/validations/customer/profile/changePassword";
+import { zodResolver } from "@hookform/resolvers/zod";
 
 const labelClass = "text-xs text-muted-foreground";
 const inputClass =
@@ -19,31 +22,16 @@ const inputClass =
 
 export default function ChangePasswordDialog() {
   const [open, setOpen] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
   const openDialog = () => setOpen(true);
+  const handleOpenChange = (value: boolean) => setOpen(value);
 
-  const handleOpenChange = (value: boolean) => {
-    setOpen(value);
-    if (!value) setError(null);
-  };
+  const { register, handleSubmit, formState: { errors } } = useForm<changePasswordData>({
+    resolver: zodResolver(ChangePasswordSchema)
+  });
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const data = new FormData(form);
-
-    const newPassword = String(data.get("newPassword"));
-    const confirmPassword = String(data.get("confirmPassword"));
-
-    if (newPassword !== confirmPassword) {
-      setError("As palavras-passe não coincidem.");
-      return;
-    }
-
-    form.reset();
-    handleOpenChange(false);
-  };
+  const changePasswordSubmitHandler = (data: changePasswordData) => {
+    console.log(data);
+  }
 
   return (
     <>
@@ -68,19 +56,23 @@ export default function ChangePasswordDialog() {
             </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit(changePasswordSubmitHandler)} className="space-y-5">
             <Field>
               <FieldLabel htmlFor="currentPassword" className={labelClass}>
                 Palavra-passe atual
               </FieldLabel>
               <Input
                 id="currentPassword"
-                name="currentPassword"
                 type="password"
                 autoComplete="current-password"
+                minLength={8}
                 required
+                {...register("password")}
                 className={inputClass}
               />
+              {errors.password && (
+                <p className="text-xs text-center text-red-600">{errors.password.message}</p>
+              )}
             </Field>
 
             <Field>
@@ -89,13 +81,16 @@ export default function ChangePasswordDialog() {
               </FieldLabel>
               <Input
                 id="newPassword"
-                name="newPassword"
                 type="password"
                 autoComplete="new-password"
                 minLength={8}
                 required
+                {...register("newPassword")}
                 className={inputClass}
               />
+              {errors.newPassword && (
+                <p className="text-xs text-center text-red-600">{errors.newPassword.message}</p>
+              )}
             </Field>
 
             <Field>
@@ -104,21 +99,17 @@ export default function ChangePasswordDialog() {
               </FieldLabel>
               <Input
                 id="confirmPassword"
-                name="confirmPassword"
                 type="password"
                 autoComplete="new-password"
                 minLength={8}
                 required
-                aria-invalid={!!error}
+                {...register("confirmPassword")}
                 className={inputClass}
               />
+              {errors.confirmPassword && (
+                <p className="text-xs text-center text-red-600">{errors.confirmPassword.message}</p>
+              )}
             </Field>
-
-            {error && (
-              <p role="alert" className="text-sm text-destructive">
-                {error}
-              </p>
-            )}
 
             <DialogFooter>
               <Button
