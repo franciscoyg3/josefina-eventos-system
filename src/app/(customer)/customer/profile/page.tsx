@@ -8,7 +8,6 @@ const user = {
   name: "Ana Silva",
   email: "ana.silva@example.com",
   phone: "",
-  address: "",
 };
 
 const getInitials = (name: string) =>
@@ -76,7 +75,6 @@ export default function Profile() {
               </FieldLabel>
               <Input
                 id="phone"
-                name="phone"
                 type="tel"
                 inputMode="tel"
                 autoComplete="tel"
@@ -92,26 +90,10 @@ export default function Profile() {
               </FieldLabel>
               <Input
                 id="email"
-                name="email"
                 type="email"
                 autoComplete="email"
                 defaultValue={user.email}
                 required
-                className={inputClass}
-              />
-            </Field>
-
-            <Field>
-              <FieldLabel htmlFor="address" className={labelClass}>
-                Morada (Opcional)
-              </FieldLabel>
-              <Input
-                id="address"
-                name="address"
-                type="text"
-                autoComplete="street-address"
-                placeholder="Bairro, rua, número"
-                defaultValue={user.address}
                 className={inputClass}
               />
             </Field>
