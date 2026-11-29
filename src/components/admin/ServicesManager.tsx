@@ -15,6 +15,9 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { formatKwanza } from "@/lib/admin/format";
 import type { AdminService } from "@/types/adminTypes";
+import { useForm } from "react-hook-form";
+import { ServiceData, ServiceSchema } from "@/lib/validations/admin/services/services";
+import { zodResolver } from "@hookform/resolvers/zod";
 
 type Editing = AdminService | "new" | null;
 
@@ -32,28 +35,12 @@ export default function ServicesManager({
   const [editing, setEditing] = useState<Editing>(null);
   const current = editing && editing !== "new" ? editing : null;
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const data = new FormData(e.currentTarget);
+  const { register, handleSubmit, formState: { errors } } = useForm<ServiceData>({
+    resolver: zodResolver(ServiceSchema)
+  });
 
-    const values: Omit<AdminService, "id" | "active"> = {
-      name: String(data.get("name")).trim(),
-      category: data.get("category") === "PRINCIPAL" ? "PRINCIPAL" : "EXTRA",
-      price: Number(data.get("price")),
-      unit: String(data.get("unit")).trim(),
-      description: String(data.get("description")).trim(),
-    };
-
-    if (current) {
-      setServices((list) =>
-        list.map((s): AdminService => (s.id === current.id ? { ...s, ...values } : s)),
-      );
-    } else {
-      setServices((list) => [
-        ...list,
-        { ...values, id: crypto.randomUUID(), active: true },
-      ]);
-    }
+  const serviceSubmitHandler = (data: ServiceData) => {
+    console.log(data);
     setEditing(null);
   };
 
@@ -175,18 +162,21 @@ export default function ServicesManager({
 
           <form
             key={current?.id ?? "new"}
-            onSubmit={handleSubmit}
+            onSubmit={handleSubmit(serviceSubmitHandler)}
             className="space-y-5"
           >
             <Field>
               <FieldLabel htmlFor="service-name" className={labelClass}>Nome</FieldLabel>
               <Input
                 id="service-name"
-                name="name"
                 defaultValue={current?.name}
                 required
+                {...register("name")}
                 className={inputClass}
               />
+              {errors.name && (
+                <p className="text-xs text-center text-red-600">{errors.name.message}</p>
+              )}
             </Field>
 
             <div className="grid gap-5 sm:grid-cols-2">
@@ -194,27 +184,32 @@ export default function ServicesManager({
                 <FieldLabel htmlFor="service-category" className={labelClass}>Categoria</FieldLabel>
                 <select
                   id="service-category"
-                  name="category"
                   defaultValue={current?.category ?? "EXTRA"}
+                  {...register("category")}
                   className={`${controlClass} h-11`}
                 >
-                  <option value="PRINCIPAL">Principal</option>
-                  <option value="EXTRA">Extra</option>
+                  <option value="main">Principal</option>
+                  <option value="extra">Extra</option>
                 </select>
+                {errors.category && (
+                  <p className="text-xs text-center text-red-600">{errors.category.message}</p>
+                )}
               </Field>
 
               <Field>
                 <FieldLabel htmlFor="service-price" className={labelClass}>Preço (Kz)</FieldLabel>
                 <Input
                   id="service-price"
-                  name="price"
                   type="number"
                   min={0}
                   step={500}
-                  defaultValue={current?.price}
                   required
+                  {...register("price", { valueAsNumber: true })}
                   className={inputClass}
                 />
+                {errors.price && (
+                <p className="text-xs text-center text-red-600">{errors.price.message}</p>
+                )}
               </Field>
             </div>
 
@@ -222,24 +217,30 @@ export default function ServicesManager({
               <FieldLabel htmlFor="service-unit" className={labelClass}>Cobrança</FieldLabel>
               <select
                 id="service-unit"
-                name="unit"
                 defaultValue={current?.category ?? "Selecionar"}
+                {...register("billingType")}
                 className={`${controlClass} h-11`}
               >
-                <option value="PRINCIPAL">Por convidado</option>
-                <option value="EXTRA">Por evento</option>
+                <option value="per_guest">Por convidado</option>
+                <option value="per_event">Por evento</option>
               </select>
+              {errors.billingType && (
+                <p className="text-xs text-center text-red-600">{errors.billingType.message}</p>
+              )}
             </Field>
 
             <Field>
               <FieldLabel htmlFor="service-description" className={labelClass}>Descrição</FieldLabel>
               <textarea
                 id="service-description"
-                name="description"
                 rows={3}
                 defaultValue={current?.description}
+                {...register("description")}
                 className={`${controlClass} py-2`}
               />
+              {errors.description && (
+                <p className="text-xs text-center text-red-600">{errors.description.message}</p>
+              )}
             </Field>
 
             <DialogFooter>
