@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const changePasswordSchema = z.object({
+export const ChangePasswordSchema = z.object({
     password: z.string().min(8, "Mínimo de 8 caracteres").trim(),
     confirmPassword: z.string().min(8, "Mínimo de 8 caracteres").trim(),
 }).refine((data) => data.password === data.confirmPassword, {
@@ -8,4 +8,4 @@ export const changePasswordSchema = z.object({
     path: ["confirmPassword"],
 })
 
-export type changePasswordData = z.infer<typeof changePasswordSchema>;
+export type changePasswordData = z.infer<typeof ChangePasswordSchema>;
