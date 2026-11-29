@@ -1,13 +1,18 @@
+"use client";
+
 import { Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import ChangePasswordDialog from "@/components/layout/ChangePasswordDialog";
+import { useForm } from "react-hook-form";
+import { PersonalData, PersonalDataSchema } from "@/lib/validations/customer/profile/personalData";
+import { zodResolver } from "@hookform/resolvers/zod";
 
 const user = {
   name: "Ana Silva",
   email: "ana.silva@example.com",
-  phone: "",
+  phone: "900000000",
 };
 
 const getInitials = (name: string) =>
@@ -24,6 +29,14 @@ const inputClass =
   "h-11 focus-visible:border-[#a68f2e] focus-visible:ring-[#a68f2e]/30";
 
 export default function Profile() {
+  const { register, handleSubmit, formState: { errors } } = useForm<PersonalData>({
+    resolver: zodResolver(PersonalDataSchema)
+  });
+
+  const personalDataSubmitHandler = (data: PersonalData) => {
+    console.log(data);
+  }
+
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6">
       <header>
@@ -52,7 +65,7 @@ export default function Profile() {
         <h2 className="text-lg font-medium">Informações pessoais</h2>
         <p className="text-sm text-muted-foreground">Usadas nas suas reservas.</p>
 
-        <form className="mt-6 space-y-6">
+        <form onSubmit={handleSubmit(personalDataSubmitHandler)} className="mt-6 space-y-6">
           <div className="grid gap-5 sm:grid-cols-2">
             <Field>
               <FieldLabel htmlFor="name" className={labelClass}>
@@ -60,13 +73,16 @@ export default function Profile() {
               </FieldLabel>
               <Input
                 id="name"
-                name="name"
                 type="text"
                 autoComplete="name"
                 defaultValue={user.name}
                 required
+                {...register("name")}
                 className={inputClass}
               />
+              {errors.name && (
+                <p className="text-xs text-center text-red-600">{errors.name.message}</p>
+              )}
             </Field>
 
             <Field>
@@ -80,8 +96,12 @@ export default function Profile() {
                 autoComplete="tel"
                 placeholder="+244 9XXXXXXXX"
                 defaultValue={user.phone}
+                {...register("phone")}
                 className={inputClass}
               />
+              {errors.phone && (
+                <p className="text-xs text-center text-red-600">{errors.phone.message}</p>
+              )}
             </Field>
 
             <Field>
@@ -94,8 +114,12 @@ export default function Profile() {
                 autoComplete="email"
                 defaultValue={user.email}
                 required
+                {...register("email")}
                 className={inputClass}
               />
+              {errors.email && (
+                <p className="text-xs text-center text-red-600">{errors.email.message}</p>
+              )}
             </Field>
           </div>
 
