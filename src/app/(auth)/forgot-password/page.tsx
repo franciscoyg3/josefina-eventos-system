@@ -57,10 +57,10 @@ export default function ForgotPassword() {
                 {...register("email")}
                 className="h-11 bg-[#fcfafa] focus-visible:border-[#a68f2e] focus-visible:ring-[#a68f2e]/30"
               />
+                {errors.email && (
+                  <p className="text-xs text-center text-red-600 my-5">{errors.email.message}</p>
+                )}
             </Field>
-              {errors.email && (
-                <p className="text-xs text-center text-red-600 my-5">{errors.email.message}</p>
-              )}
 
             <button
               type="submit"
