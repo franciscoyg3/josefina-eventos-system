@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const RegisterSchema = z.object({
     name: z
-        .string()
+        .string({ error: "O nome é obrigatório." })
         .trim()
         .transform((v) => v.normalize("NFC"))
         .pipe(
@@ -13,15 +13,15 @@ export const RegisterSchema = z.object({
         ),
     email: z.email("E-mail inválido").trim(),
     phone: z
-        .string()
+        .string({ error: "O telefone é obrigatório." })
         .trim()
         .transform((v) => v.replace(/[\s-]/g, ""))
         .pipe(
             z.string().regex(/^(\+?244)?9\d{8}$/, "Número de telefone inválido"),
         )
         .transform((v) => "+244" + v.replace(/^\+?244/, "")),
-    password: z.string().min(8, "Mínimo de 8 caracteres").trim(),
-    confirmPassword: z.string().min(8, "Mínimo de 8 caracteres").trim(),
+    password: z.string({ error: "A palavra-passe é obrigatória." }).min(8, "Mínimo de 8 caracteres").trim(),
+    confirmPassword: z.string({ error: "A confirmação da palavra-passe é obrigatória." }).min(8, "Mínimo de 8 caracteres").trim(),
 }).superRefine((data, ctx) => {
     if (data.password !== data.confirmPassword) {
         ctx.addIssue({

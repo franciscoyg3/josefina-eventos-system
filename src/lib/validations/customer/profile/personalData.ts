@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const PersonalDataSchema = z.object({
     name: z
-        .string()
+        .string({ error: "O nome é obrigatório." })
         .trim()
         .transform((v) => v.normalize("NFC"))
         .pipe(
@@ -13,7 +13,7 @@ export const PersonalDataSchema = z.object({
         ),
     email: z.email("E-mail inválido").trim(),
     phone: z
-        .string()
+        .string({ error: "O telefone é obrigatório." })
         .trim()
         .transform((v) => v.replace(/[\s-]/g, ""))
         .pipe(
