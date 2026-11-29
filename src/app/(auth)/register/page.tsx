@@ -1,8 +1,13 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { Cormorant_Garamond } from "next/font/google";
 import { Field, FieldGroup, FieldLabel, FieldSet } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { useForm } from "react-hook-form";
+import { RegisterSchema, RegisterData } from "@/lib/validations/auth/register";
+import { zodResolver } from "@hookform/resolvers/zod";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -14,6 +19,14 @@ const inputClass =
   "h-11 bg-[#fcfafa] focus-visible:border-[#a68f2e] focus-visible:ring-[#a68f2e]/30";
 
 export default function Register() {
+  const { register, handleSubmit, formState: { errors } } = useForm<RegisterData>({
+    resolver: zodResolver(RegisterSchema)
+  });
+
+  const registerSubmitHandler = (data: RegisterData) => {
+    console.log(data);
+  }
+
   return (
     <main className="grid min-h-screen md:grid-cols-2">
       <section className="flex items-center justify-center px-6 py-12">
@@ -27,7 +40,7 @@ export default function Register() {
             Crie a sua conta para consultar datas e pedir a sua reserva.
           </p>
 
-          <form className="mt-8">
+          <form onSubmit={handleSubmit(registerSubmitHandler)} className="mt-8">
             <FieldSet>
               <FieldGroup className="gap-5">
                 <Field>
@@ -36,13 +49,16 @@ export default function Register() {
                   </FieldLabel>
                   <Input
                     id="name"
-                    name="name"
                     type="text"
                     autoComplete="name"
                     placeholder="Insira o seu nome completo"
                     required
+                    {...register("name")}
                     className={inputClass}
                   />
+                  {errors.name && (
+                    <p className="text-xs text-center text-red-600">{errors.name.message}</p>
+                  )}
                 </Field>
 
                 <Field>
@@ -51,13 +67,16 @@ export default function Register() {
                   </FieldLabel>
                   <Input
                     id="email"
-                    name="email"
                     type="email"
                     autoComplete="email"
                     placeholder="exemplo@email.com"
                     required
+                    {...register("email")}
                     className={inputClass}
                   />
+                  {errors.email && (
+                    <p className="text-xs text-center text-red-600">{errors.email.message}</p>
+                  )}
                 </Field>
 
                 <Field>
@@ -66,14 +85,17 @@ export default function Register() {
                   </FieldLabel>
                   <Input
                     id="phone"
-                    name="phone"
                     type="tel"
                     inputMode="tel"
                     autoComplete="tel"
                     placeholder="+244 9XXXXXXXX"
                     required
+                    {...register("phone")}
                     className={inputClass}
                   />
+                  {errors.phone && (
+                    <p className="text-xs text-center text-red-600">{errors.phone.message}</p>
+                  )}
                 </Field>
 
                 <Field>
@@ -82,14 +104,17 @@ export default function Register() {
                   </FieldLabel>
                   <Input
                     id="password"
-                    name="password"
                     type="password"
                     autoComplete="new-password"
                     minLength={8}
                     placeholder="Mínimo 8 caracteres"
                     required
+                    {...register("password")}
                     className={inputClass}
                   />
+                  {errors.password && (
+                    <p className="text-xs text-center text-red-600">{errors.password.message}</p>
+                  )}
                 </Field>
 
                 <Field>
@@ -98,21 +123,24 @@ export default function Register() {
                   </FieldLabel>
                   <Input
                     id="confirmPassword"
-                    name="confirmPassword"
                     type="password"
                     autoComplete="new-password"
                     minLength={8}
                     placeholder="Repita a palavra-passe"
                     required
+                    {...register("confirmPassword")}
                     className={inputClass}
                   />
+                  {errors.confirmPassword && (
+                    <p className="text-xs text-center text-red-600">{errors.confirmPassword.message}</p>
+                  )}
                 </Field>
               </FieldGroup>
             </FieldSet>
 
             <button
               type="submit"
-              className="mt-8 h-11 w-full rounded-md bg-[#8a7226] text-sm font-medium text-white transition-colors duration-300 hover:bg-[#a68f2e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a68f2e]"
+              className="mt-3 h-11 w-full rounded-md bg-[#8a7226] text-sm font-medium text-white transition-colors duration-300 hover:bg-[#a68f2e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a68f2e]"
             >
               Criar Conta
             </button>

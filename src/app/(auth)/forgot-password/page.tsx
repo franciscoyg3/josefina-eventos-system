@@ -4,13 +4,19 @@ import Link from "next/link";
 import { useState } from "react";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { useForm } from "react-hook-form";
+import { ForgotPasswordSchema, ForgotPasswordData } from "@/lib/validations/auth/forgot-password";
+import { zodResolver } from "@hookform/resolvers/zod";
 
 export default function ForgotPassword() {
-  const [email, setEmail] = useState("");
+  const { register, handleSubmit, formState: { errors } } = useForm<ForgotPasswordData>({
+    resolver: zodResolver(ForgotPasswordSchema)
+  });
   const [sent, setSent] = useState(false);
 
-  async function handleSubmit() {
+  function ForgotPasswordSubmitHandler(data: ForgotPasswordData) {
     setSent(true);
+    console.log(data);
   }
 
   return (
@@ -30,11 +36,11 @@ export default function ForgotPassword() {
 
         {sent ? (
           <div role="status" className="mt-8 rounded-md border border-[#8a7226]/30 bg-[#fcfafa] p-4 text-sm text-neutral-700">
-            Se existir uma conta com o e-mail <strong>{email}</strong>, vai
+            Se existir uma conta com o e-mail enviado, vai
             receber as instruções em breve. Verifique também a pasta de spam.
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="mt-8 text-left">
+            <form onSubmit={handleSubmit(ForgotPasswordSubmitHandler)} className="mt-8 text-left">
             <Field>
               <FieldLabel
                 htmlFor="email"
@@ -44,20 +50,21 @@ export default function ForgotPassword() {
               </FieldLabel>
               <Input
                 id="email"
-                name="email"
                 type="email"
                 autoComplete="email"
                 placeholder="Insira o seu e-mail"
                 required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                {...register("email")}
                 className="h-11 bg-[#fcfafa] focus-visible:border-[#a68f2e] focus-visible:ring-[#a68f2e]/30"
               />
+                {errors.email && (
+                  <p className="text-xs text-center text-red-600 my-5">{errors.email.message}</p>
+                )}
             </Field>
 
             <button
               type="submit"
-              className="mt-6 h-11 w-full rounded-md bg-[#8a7226] text-sm font-medium text-white transition-colors duration-300 hover:bg-[#a68f2e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a68f2e]"
+              className="mt-4 h-11 w-full rounded-md bg-[#8a7226] text-sm font-medium text-white transition-colors duration-300 hover:bg-[#a68f2e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a68f2e]"
             >
               Enviar instruções de redefinição
             </button>
