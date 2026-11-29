@@ -220,14 +220,15 @@ export default function ServicesManager({
 
             <Field>
               <FieldLabel htmlFor="service-unit" className={labelClass}>Cobrança</FieldLabel>
-              <Input
+              <select
                 id="service-unit"
                 name="unit"
-                placeholder="por evento, por convidado..."
-                defaultValue={current?.unit ?? "por evento"}
-                required
-                className={inputClass}
-              />
+                defaultValue={current?.category ?? "Selecionar"}
+                className={`${controlClass} h-11`}
+              >
+                <option value="PRINCIPAL">Por convidado</option>
+                <option value="EXTRA">Por evento</option>
+              </select>
             </Field>
 
             <Field>
