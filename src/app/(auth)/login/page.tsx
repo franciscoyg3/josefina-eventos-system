@@ -82,6 +82,9 @@ export default function Login() {
                     {...register("email")}
                     className={inputClass}
                   />
+                  {errors.email && (
+                    <p className="text-xs text-center text-red-600">{errors.email.message}</p>
+                  )}
                 </Field>
 
                 <Field>
@@ -97,6 +100,9 @@ export default function Login() {
                     {...register("password")}
                     className={inputClass}
                   />
+                  {errors.password && (
+                    <p className="text-xs text-center text-red-600">{errors.password.message}</p>
+                  )}
                   <Link
                     href="/forgot-password"
                     className="text-xs text-[#8a7226] underline-offset-4 transition-colors hover:text-[#a68f2e] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a68f2e]"
@@ -105,9 +111,6 @@ export default function Login() {
                   </Link>
                 </Field>
               </FieldGroup>
-              {errors.email && (
-                <p className="text-xs text-center text-red-600">{errors.email.message}</p>
-              )}
             </FieldSet>
 
             <button
