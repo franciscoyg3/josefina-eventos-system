@@ -13,23 +13,29 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { EmailSchema, InputData } from "@/lib/validations/auth/email";
 
 export default function InviteAdminDialog() {
   const [open, setOpen] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const { register, handleSubmit, reset, formState: { errors } } = useForm<InputData>({
+    resolver: zodResolver(EmailSchema),
+    defaultValues: {
+      email: "",
+    }
+  })
 
   const handleOpenChange = (value: boolean) => {
     setOpen(value);
     if (!value) setSentTo(null);
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const email = String(new FormData(form).get("email")).trim();
-    
-    form.reset();
-    setSentTo(email);
+  const InviteAdminSubmitHandler = (data: InputData) => {
+    console.log(data);
+    reset();
+    setSentTo(data.email);
   };
 
   return (
@@ -73,20 +79,23 @@ export default function InviteAdminDialog() {
                 </DialogDescription>
               </DialogHeader>
 
-              <form onSubmit={handleSubmit} className="space-y-5">
+              <form onSubmit={handleSubmit(InviteAdminSubmitHandler)} className="space-y-5">
                 <Field>
                   <FieldLabel htmlFor="invite-email" className="text-xs text-muted-foreground">
                     E-mail
                   </FieldLabel>
                   <Input
                     id="invite-email"
-                    name="email"
                     type="email"
                     autoComplete="off"
                     placeholder="nome@exemplo.com"
                     required
+                    {...register("email")}
                     className="h-11 focus-visible:border-[#a68f2e] focus-visible:ring-[#a68f2e]/30"
                   />
+                    {errors.email && (
+                      <p className="text-xs text-center text-red-600">{errors.email.message}</p>
+                    )}
                 </Field>
 
                 <DialogFooter>
