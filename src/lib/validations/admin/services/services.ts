@@ -13,14 +13,13 @@ const categoryType = z.enum(["main", "extra"], {
 
 export const ServiceSchema = z.object({
     name: z
-        .string()
+        .string({ error: "O nome do serviço é obrigatório." })
         .trim()
         .min(5, "O nome deve ter pelo menos 5 caracteres.")
         .max(60, "O nome deve ter no máximo 60 caracteres."),
-
     category: categoryType,
     price: z
-        .number()
+        .number({ error: "O preço é obrigatório." })
         .nonnegative("O preço não pode ser negativo.")
         .max(1_000_000_000, "O preço excede o limite máximo permitido.")
         .refine(hasMaxTwoDecimals, {
@@ -28,7 +27,7 @@ export const ServiceSchema = z.object({
         }),
     billingType: BillingTypeEnum,
     description: z
-        .string()
+        .string({ error: "A descrição é obrigatória." })
         .trim()
         .min(10, "A descrição deve ter pelo menos 10 caracteres.")
         .max(120, "A descrição deve ter no máximo 120 caracteres."),
