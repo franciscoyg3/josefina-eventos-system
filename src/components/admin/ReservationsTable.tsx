@@ -13,6 +13,12 @@ import {
 import { BookingStatusBadge } from "@/components/admin/StatusBadge";
 import { formatDate, formatDateTime, formatKwanza } from "@/lib/admin/format";
 import type { AdminBooking, BookingStatus } from "@/types/adminTypes";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  rejectionSchema,
+  type RejectionData,
+} from "@/lib/validations/admin/reservations/rejection";
 
 type Filter = "ALL" | BookingStatus;
 
@@ -48,7 +54,15 @@ export default function ReservationsTable({
   const [bookings, setBookings] = useState(initialBookings);
   const [filter, setFilter] = useState<Filter>("ALL");
   const [rejecting, setRejecting] = useState<AdminBooking | null>(null);
-  const [reason, setReason] = useState("");
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<RejectionData>({
+    resolver: zodResolver(rejectionSchema),
+    defaultValues: { reason: "" },
+  });
 
   const counts = useMemo(() => {
     const result: Record<string, number> = { ALL: bookings.length };
@@ -79,21 +93,20 @@ export default function ReservationsTable({
 
   const closeReject = () => {
     setRejecting(null);
-    setReason("");
+    reset();
   };
 
-  const confirmReject = () => {
-    if (!rejecting || reason.trim().length < 5) return;
+  const confirmReject = ({ reason }: RejectionData) => {
+    if (!rejecting) return;
     const id = rejecting.id;
-    const rejectionReason = reason.trim();
 
     // call server action to reject and
-    // sent rejection reason by email
+    // send rejection reason by email
     setBookings((current) =>
       current.map(
         (b): AdminBooking =>
           b.id === id
-            ? { ...b, status: "REJECTED", deadline: undefined, rejectionReason }
+            ? { ...b, status: "REJECTED", deadline: undefined, rejectionReason: reason }
             : b,
       ),
     );
@@ -208,33 +221,35 @@ export default function ReservationsTable({
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-2">
-            <label htmlFor="rejection-reason" className="text-sm font-medium">
-              Motivo da recusa
-            </label>
-            <textarea
-              id="rejection-reason"
-              rows={4}
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              placeholder="Explique ao cliente porque não é possível aceitar o pedido."
-              className={textareaClass}
-            />
-          </div>
+          <form noValidate onSubmit={handleSubmit(confirmReject)} className="space-y-4">
+            <div className="space-y-2">
+              <label htmlFor="rejection-reason" className="text-sm font-medium">
+                Motivo da recusa
+              </label>
+              <textarea
+                id="rejection-reason"
+                rows={4}
+                placeholder="Explique ao cliente porque não é possível aceitar o pedido."
+                className={textareaClass}
+                {...register("reason")}
+              />
+              {errors.reason && (
+                <p className="text-xs text-red-600">{errors.reason.message}</p>
+              )}
+            </div>
 
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={closeReject}>
-              Cancelar
-            </Button>
-            <Button
-              type="button"
-              onClick={confirmReject}
-              disabled={reason.trim().length < 5}
-              className="bg-[#8a7226] text-white hover:bg-[#a68f2e]"
-            >
-              Recusar pedido
-            </Button>
-          </DialogFooter>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={closeReject}>
+                Cancelar
+              </Button>
+              <Button
+                type="submit"
+                className="bg-[#8a7226] text-white hover:bg-[#a68f2e]"
+              >
+                Recusar pedido
+              </Button>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
     </div>
