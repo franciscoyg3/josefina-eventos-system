@@ -35,4 +35,4 @@ export const ServiceSchema = z.object({
         .max(120, "A descrição deve ter no máximo 120 caracteres."),
 });
 
-export type ServiceInput = z.infer<typeof ServiceSchema>;
+export type ServiceData = z.infer<typeof ServiceSchema>;
