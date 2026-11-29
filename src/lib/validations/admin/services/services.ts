@@ -7,6 +7,10 @@ const BillingTypeEnum = z.enum(["per_guest", "per_event"], {
     error: "Selecione um tipo de cobrança válido.",
 });
 
+const categoryType = z.enum(["main", "extra"], {
+    error: "Selecione um tipo de categoria válido.",
+});
+
 export const ServiceSchema = z.object({
     name: z
         .string()
@@ -14,12 +18,7 @@ export const ServiceSchema = z.object({
         .min(5, "O nome deve ter pelo menos 5 caracteres.")
         .max(60, "O nome deve ter no máximo 60 caracteres."),
 
-    category: z
-        .string()
-        .trim()
-        .min(3, "A categoria deve ter pelo menos 3 caracteres.")
-        .max(30, "A categoria deve ter no máximo 30 caracteres."),
-
+    category: categoryType,
     price: z
         .number()
         .nonnegative("O preço não pode ser negativo.")
