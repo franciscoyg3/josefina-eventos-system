@@ -5,16 +5,16 @@ import { useState } from "react";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useForm } from "react-hook-form";
-import { ForgotPasswordSchema, ForgotPasswordData } from "@/lib/validations/auth/forgot-password";
+import { InputData, EmailSchema } from "@/lib/validations/auth/email";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 export default function ForgotPassword() {
-  const { register, handleSubmit, formState: { errors } } = useForm<ForgotPasswordData>({
-    resolver: zodResolver(ForgotPasswordSchema)
+  const { register, handleSubmit, formState: { errors } } = useForm<InputData>({
+    resolver: zodResolver(EmailSchema)
   });
   const [sent, setSent] = useState(false);
 
-  function ForgotPasswordSubmitHandler(data: ForgotPasswordData) {
+  function ForgotPasswordSubmitHandler(data: InputData) {
     setSent(true);
     console.log(data);
   }
