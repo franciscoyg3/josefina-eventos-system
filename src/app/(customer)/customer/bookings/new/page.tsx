@@ -1,8 +1,5 @@
 import { Suspense } from "react";
-import type { Metadata } from "next";
 import BookingFormLoader from "@/components/bookings/BookingFormLoader";
-
-export const metadata: Metadata = { title: "Nova reserva" };
 
 function FormSkeleton() {
     return <div className="h-[36rem] animate-pulse rounded-xl border bg-card" />;
