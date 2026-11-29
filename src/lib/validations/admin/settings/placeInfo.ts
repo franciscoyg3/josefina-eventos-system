@@ -9,7 +9,7 @@ const hours = (max: number, label: string) =>
 
 export const PlaceInfoSchema = z.object({
     name: z
-        .string()
+        .string({ error: "O nome é obrigatório." })
         .trim()
         .min(2, "O nome deve ter pelo menos 2 caracteres")
         .max(30, "O nome é demasiado longo"),
@@ -23,14 +23,14 @@ export const PlaceInfoSchema = z.object({
     email: z.email("E-mail inválido").toLowerCase(),
 
     phone: z
-        .string()
+        .string({ error: "O telefone é obrigatório." })
         .trim()
         .transform((v) => v.replace(/[\s-]/g, ""))
         .pipe(z.string().regex(/^(\+?244)?9\d{8}$/, "Número de telefone inválido"))
         .transform((v) => "+244" + v.replace(/^\+?244/, "")),
 
     address: z
-        .string()
+        .string({ error: "O endereço é obrigatório." })
         .trim()
         .min(5, "Insira a morada completa")
         .max(60, "A morada é demasiado longa"),
