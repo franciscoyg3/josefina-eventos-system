@@ -1,11 +1,10 @@
 "use client";
 
 import { useSyncExternalStore, type ReactNode } from "react";
-import Link from "next/link";
 import { CalendarDays, Clock } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
@@ -65,7 +64,7 @@ const dateFormat = new Intl.DateTimeFormat("pt-PT", {
   timeZone: "Africa/Luanda",
 });
 
-const moneyFormat = new Intl.NumberFormat("pt-AO", {
+export const moneyFormat = new Intl.NumberFormat("pt-AO", {
   style: "currency",
   currency: "AOA",
   maximumFractionDigits: 0,
@@ -169,9 +168,15 @@ type BookingCardProps = {
   booking: Booking;
   onCancel: () => void;
   onPay: () => void;
+  onViewDetails: () => void;
 };
 
-export function BookingCard({ booking, onCancel, onPay }: BookingCardProps) {
+export function BookingCard({
+  booking,
+  onCancel,
+  onPay,
+  onViewDetails,
+}: BookingCardProps) {
   const { label, className } = statusConfig[booking.status];
   const canCancel =
     booking.status === "em_analise" || booking.status === "pendente";
@@ -226,12 +231,14 @@ export function BookingCard({ booking, onCancel, onPay }: BookingCardProps) {
                 Cancelar
               </Button>
             )}
-            <Link
-              href={`/reservations/${booking.id}`}
-              className={buttonVariants({ variant: "outline", size: "sm" })}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onViewDetails}
             >
               Ver detalhes
-            </Link>
+            </Button>
             {booking.status === "pendente" && (
               <Button
                 size="sm"
