@@ -8,6 +8,8 @@ const inputClass = "h-11 focus-visible:border-[#a68f2e] focus-visible:ring-[#a68
 const controlClass =
     "w-full rounded-md border bg-background px-3 text-sm outline-none focus-visible:border-[#a68f2e] focus-visible:ring-[3px] focus-visible:ring-[#a68f2e]/30";
 
+const services = [1, 2, 3, 4, 5];
+
 export default function BookingForm() {
     return (
         <form className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
@@ -72,7 +74,7 @@ export default function BookingForm() {
                         </p>
 
                         <ul className="mt-5 space-y-3">
-                            {[1, 2, 3].map((item) => (
+                            {services.map((item) => (
                                 <li key={item}>
                                     <label className="flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-colors hover:bg-muted/40 has-checked:border-[#a68f2e] has-checked:bg-[#a68f2e]/5">
                                         <input
