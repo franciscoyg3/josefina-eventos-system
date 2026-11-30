@@ -27,6 +27,17 @@ export default function BookingForm() {
 
                     <div className="mt-6 grid gap-5 sm:grid-cols-2">
                         <Field>
+                            <FieldLabel htmlFor="eventName" className={labelClass}>
+                                Nome do evento
+                            </FieldLabel>
+                            <Input
+                                id="eventName"
+                                type="text"
+                                placeholder="Ex.: Casamento da Ana e do Pedro"
+                                className={inputClass}
+                            />
+                        </Field>
+                        <Field>
                             <FieldLabel htmlFor="eventDate" className={labelClass}>
                                 Data do evento
                             </FieldLabel>
