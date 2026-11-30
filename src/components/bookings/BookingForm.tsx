@@ -10,6 +10,14 @@ const controlClass =
 
 const services = [1, 2, 3, 4, 5];
 
+/* 
+Total payment: Each service must be billed either per event or per guest. The summary on the right totals everything in real time. Per-guest services display "—" until you enter the number of guests.
+
+Mandatory venue rental: The main category service comes pre-selected and locked, and the schema requires it as well.
+
+Validation: createBookingSchema will receives the rules (advance notice, capacity, required services) via parameters. Both the form and the server action will use the same schema, displaying field-level error messages in Portuguese.
+*/ 
+
 export default function BookingForm() {
     return (
         <form className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
