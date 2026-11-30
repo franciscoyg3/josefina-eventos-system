@@ -67,21 +67,19 @@ export default function BookingForm() {
                             <Input id="endTime" type="time" className={inputClass} />
                         </Field>
 
-                        <div className="sm:col-span-2">
-                            <Field>
-                                <FieldLabel htmlFor="guests" className={labelClass}>
-                                    Número de convidados
-                                </FieldLabel>
-                                <Input
-                                    id="guests"
-                                    type="text"
-                                    inputMode="numeric"
-                                    autoComplete="off"
-                                    placeholder="Ex.: 120"
-                                    className={inputClass}
-                                />
-                            </Field>
-                        </div>
+                        <Field>
+                            <FieldLabel htmlFor="guests" className={labelClass}>
+                                Número de convidados
+                            </FieldLabel>
+                            <Input
+                                id="guests"
+                                type="text"
+                                inputMode="numeric"
+                                autoComplete="off"
+                                placeholder="Ex.: 120"
+                                className={inputClass}
+                            />
+                        </Field>
                     </div>
                 </section>
 
