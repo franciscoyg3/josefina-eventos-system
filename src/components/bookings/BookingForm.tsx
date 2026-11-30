@@ -10,14 +10,6 @@ const controlClass =
 
 const services = [1, 2, 3, 4, 5];
 
-/* 
-Total payment: Each service must be billed either per event or per guest. The summary on the right totals everything in real time. Per-guest services display "—" until you enter the number of guests.
-
-Mandatory venue rental: The main category service comes pre-selected and locked, and the schema requires it as well.
-
-Validation: createBookingSchema will receives the rules (advance notice, capacity, required services) via parameters. Both the form and the server action will use the same schema, displaying field-level error messages in Portuguese.
-*/ 
-
 export default function BookingForm() {
     return (
         <form className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
@@ -26,6 +18,17 @@ export default function BookingForm() {
                     <h2 className="text-lg font-medium">Dados do evento</h2>
 
                     <div className="mt-6 grid gap-5 sm:grid-cols-2">
+                        <Field>
+                            <FieldLabel htmlFor="eventName" className={labelClass}>
+                                Nome do evento
+                            </FieldLabel>
+                            <Input
+                                id="eventName"
+                                type="text"
+                                placeholder="Ex.: Casamento da Ana e do Pedro"
+                                className={inputClass}
+                            />
+                        </Field>
                         <Field>
                             <FieldLabel htmlFor="eventDate" className={labelClass}>
                                 Data do evento
@@ -56,21 +59,19 @@ export default function BookingForm() {
                             <Input id="endTime" type="time" className={inputClass} />
                         </Field>
 
-                        <div className="sm:col-span-2">
-                            <Field>
-                                <FieldLabel htmlFor="guests" className={labelClass}>
-                                    Número de convidados
-                                </FieldLabel>
-                                <Input
-                                    id="guests"
-                                    type="text"
-                                    inputMode="numeric"
-                                    autoComplete="off"
-                                    placeholder="Ex.: 120"
-                                    className={inputClass}
-                                />
-                            </Field>
-                        </div>
+                        <Field>
+                            <FieldLabel htmlFor="guests" className={labelClass}>
+                                Número de convidados
+                            </FieldLabel>
+                            <Input
+                                id="guests"
+                                type="text"
+                                inputMode="numeric"
+                                autoComplete="off"
+                                placeholder="Ex.: 120"
+                                className={inputClass}
+                            />
+                        </Field>
                     </div>
                 </section>
 
