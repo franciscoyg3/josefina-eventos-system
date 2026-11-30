@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ClipboardList } from "lucide-react";
-
+import BookingDetailsDialog from "@/components/bookings/BookingDetailsDialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -140,6 +140,9 @@ export default function Bookings() {
   const [bookings, setBookings] = useState<Booking[]>(initialBookings);
   const [filter, setFilter] = useState<Filter>("todas");
   const [cancelTarget, setCancelTarget] = useState<Booking | null>(null);
+  const [detailsId, setDetailsId] = useState<string | null>(null);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const detailsBooking = bookings.find((b) => b.id === detailsId) ?? null;
 
   const activeFilter = filters.find((f) => f.value === filter) ?? filters[0];
   const visible = bookings.filter((b) => activeFilter.match(b.status));
@@ -197,11 +200,21 @@ export default function Bookings() {
                 booking={booking}
                 onCancel={() => setCancelTarget(booking)}
                 onPay={() => handlePay(booking.id)}
+                onViewDetails={() => {
+                  setDetailsId(booking.id);
+                  setDetailsOpen(true);
+                }}
               />
             </li>
           ))}
         </ul>
       )}
+
+      <BookingDetailsDialog
+        booking={detailsBooking}
+        open={detailsOpen}
+        onOpenChange={setDetailsOpen}
+      />
 
       <AlertDialog
         open={cancelTarget !== null}
