@@ -269,45 +269,66 @@ export default function BookingForm() {
                         </p>
 
                         <ul className="mt-5 space-y-3">
-                            {services.map((service) => (
-                                <li key={service.id}>
-                                    <label
-                                        className={`flex items-start gap-3 rounded-lg border p-4 transition-colors has-checked:border-[#a68f2e] has-checked:bg-[#a68f2e]/5 ${service.isMain ? "cursor-not-allowed" : "cursor-pointer hover:bg-muted/40"
-                                            }`}
-                                    >
-                                        <input
-                                            type="checkbox"
-                                            value={service.id}
-                                            aria-disabled={service.isMain}
-                                            {...register("serviceIds")}
-                                            onClick={service.isMain ? (e) => e.preventDefault() : undefined}
-                                            className="mt-1 size-4 accent-[#8a7226]"
-                                        />
-                                        <span className="min-w-0 flex-1">
-                                            <span className="flex flex-wrap items-baseline justify-between gap-x-4">
-                                                <span className="font-medium">
-                                                    {service.name}
-                                                    {service.isMain && (
-                                                        <span className="ml-2 rounded bg-[#a68f2e]/15 px-1.5 py-0.5 text-[10px] font-normal text-[#8a7226]">
-                                                            Obrigatório
+                            <Controller
+                                control={control}
+                                name="serviceIds"
+                                render={({ field }) => (
+                                    <>
+                                        {services.map((service) => {
+                                            const checked = field.value.includes(service.id);
+
+                                            return (
+                                                <li key={service.id}>
+                                                    <label
+                                                        className={`flex items-start gap-3 rounded-lg border p-4 transition-colors has-checked:border-[#a68f2e] has-checked:bg-[#a68f2e]/5 ${service.isMain ? "cursor-not-allowed" : "cursor-pointer hover:bg-muted/40"
+                                                            }`}
+                                                    >
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={service.isMain || checked}
+                                                            aria-disabled={service.isMain}
+                                                            onChange={() => {
+                                                                if (service.isMain) return;
+                                                                field.onChange(
+                                                                    checked
+                                                                        ? field.value.filter((id) => id !== service.id)
+                                                                        : [...field.value, service.id]
+                                                                );
+                                                            }}
+                                                            className="mt-1 size-4 accent-[#8a7226]"
+                                                        />
+                                                        <span className="min-w-0 flex-1">
+                                                            <span className="flex flex-wrap items-baseline justify-between gap-x-4">
+                                                                <span className="font-medium">
+                                                                    {service.name}
+                                                                    {service.isMain && (
+                                                                        <span className="ml-2 rounded bg-[#a68f2e]/15 px-1.5 py-0.5 text-[10px] font-normal text-[#8a7226]">
+                                                                            Obrigatório
+                                                                        </span>
+                                                                    )}
+                                                                </span>
+                                                                <span className="text-sm">
+                                                                    {formatPrice(service.price)}{" "}
+                                                                    <span className="text-xs text-muted-foreground">
+                                                                        {UNIT_LABEL[service.unit]}
+                                                                    </span>
+                                                                </span>
+                                                            </span>
+                                                            <span className="mt-1 block text-xs text-muted-foreground">
+                                                                {service.description}
+                                                            </span>
                                                         </span>
-                                                    )}
-                                                </span>
-                                                <span className="text-sm">
-                                                    {formatPrice(service.price)}{" "}
-                                                    <span className="text-xs text-muted-foreground">
-                                                        {UNIT_LABEL[service.unit]}
-                                                    </span>
-                                                </span>
-                                            </span>
-                                            <span className="mt-1 block text-xs text-muted-foreground">
-                                                {service.description}
-                                            </span>
-                                        </span>
-                                    </label>
-                                </li>
-                            ))}
+                                                    </label>
+                                                </li>
+                                            );
+                                        })}
+                                    </>
+                                )}
+                            />
                         </ul>
+                        {errors.serviceIds && (
+                            <p className="mt-3 text-xs text-red-600">{errors.serviceIds.message}</p>
+                        )}
                     </fieldset>
                 </section>
             </div>
