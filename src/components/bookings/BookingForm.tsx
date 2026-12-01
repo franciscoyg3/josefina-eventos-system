@@ -238,6 +238,7 @@ export default function BookingForm() {
                         id="notes"
                         rows={4}
                         aria-label="Observações"
+                        placeholder="Ex.: Festa de 15 anos com tema tropical. Precisamos de acesso ao salão uma hora antes para montar a decoração e de uma mesa reservada para o bolo."
                         {...register("notes")}
                         className={`${controlClass} mt-4 py-2`}
                     />
