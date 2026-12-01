@@ -1,6 +1,27 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import {
+    BookingData,
+    BookingSchema,
+    EVENT_TYPES,
+    MAIN_SERVICE_ID,
+    TIME_SLOTS,
+    getMinEventDate,
+    toDate,
+    toISO,
+    toLabel,
+} from "@/lib/validations/bookings/booking";
+import type { ServiceType, ServiceUnit } from "@/types/serviceType";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm, Controller } from "react-hook-form";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { CalendarIcon } from "lucide-react";
+import { pt } from "react-day-picker/locale";
+
 
 const card = "rounded-xl border bg-card p-6";
 const labelClass = "text-xs text-muted-foreground";
@@ -8,11 +29,83 @@ const inputClass = "h-11 focus-visible:border-[#a68f2e] focus-visible:ring-[#a68
 const controlClass =
     "w-full rounded-md border bg-background px-3 text-sm outline-none focus-visible:border-[#a68f2e] focus-visible:ring-[3px] focus-visible:ring-[#a68f2e]/30";
 
-const services = [1, 2, 3, 4, 5];
+const services: ServiceType[] = [
+    {
+        id: MAIN_SERVICE_ID,
+        name: "Aluguer do espaço",
+        description: "Salão com mesas, cadeiras, ar condicionado e sistema de som básico.",
+        price: 350000,
+        unit: "event",
+        isMain: true,
+    },
+    {
+        id: "catering",
+        name: "Catering",
+        description: "Buffet completo com entradas, prato principal, sobremesa e bebidas.",
+        price: 8500,
+        unit: "guest",
+        isMain: false,
+    },
+    {
+        id: "dj",
+        name: "DJ",
+        description: "DJ profissional com equipamento de som e iluminação.",
+        price: 60000,
+        unit: "event",
+        isMain: false,
+    },
+    {
+        id: "piscina",
+        name: "Piscina",
+        description: "Utilização da área da piscina, com segurança incluída.",
+        price: 25000,
+        unit: "hour",
+        isMain: false,
+    },
+    {
+        id: "decoracao",
+        name: "Decoração",
+        description: "Decoração temática da sala, centros de mesa e iluminação ambiente.",
+        price: 120000,
+        unit: "event",
+        isMain: false,
+    },
+];
+
+const UNIT_LABEL: Record<ServiceUnit, string> = {
+    event: "por evento",
+    hour: "por hora",
+    guest: "por convidado",
+};
+
+const formatPrice = (value: number) =>
+    new Intl.NumberFormat("pt-AO", {
+        style: "currency",
+        currency: "AOA",
+        maximumFractionDigits: 0,
+    }).format(value);
 
 export default function BookingForm() {
+    const { register, handleSubmit, control, formState: { errors } } = useForm<BookingData>({
+        resolver: zodResolver(BookingSchema),
+        defaultValues: {
+            eventName: "",
+            eventDate: "",
+            eventType: "",
+            startTime: "",
+            endTime: "",
+            guests: "",
+            serviceIds: [MAIN_SERVICE_ID],
+            notes: "",
+        },
+    });
+
+    const bookingSubmitHandler = (data: BookingData) => {
+        console.log(data);
+    }
+
     return (
-        <form className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
+        <form noValidate onSubmit={handleSubmit(bookingSubmitHandler)} className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
             <div className="space-y-6">
                 <section className={card}>
                     <h2 className="text-lg font-medium">Dados do evento</h2>
@@ -26,37 +119,94 @@ export default function BookingForm() {
                                 id="eventName"
                                 type="text"
                                 placeholder="Ex.: Casamento da Ana e do Pedro"
+                                {...register("eventName")}
                                 className={inputClass}
                             />
+                            {errors.eventName && (
+                                <p className="text-xs text-center text-red-600">{errors.eventName.message}</p>
+                            )}
                         </Field>
                         <Field>
-                            <FieldLabel htmlFor="eventDate" className={labelClass}>
-                                Data do evento
-                            </FieldLabel>
-                            <Input id="eventDate" type="date" className={inputClass} />
+                            <FieldLabel htmlFor="eventDate" className={labelClass}>Data do evento</FieldLabel>
+                            <Controller
+                                control={control}
+                                name="eventDate"
+                                render={({ field }) => (
+                                    <Popover>
+                                        <PopoverTrigger
+                                            id="eventDate"
+                                            render={
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    className="h-11 w-full justify-between font-normal"
+                                                />
+                                            }
+                                        >
+                                            {field.value ? toLabel(field.value) : "Escolha a data"}
+                                            <CalendarIcon className="size-4 opacity-60" />
+                                        </PopoverTrigger>
+
+                                        <PopoverContent className="w-auto p-0" align="start">
+                                            <Calendar
+                                                mode="single"
+                                                locale={pt}
+                                                selected={toDate(field.value)}
+                                                onSelect={(d) => field.onChange(d ? toISO(d) : "")}
+                                                disabled={{ before: toDate(getMinEventDate())! }}
+                                            />
+                                        </PopoverContent>
+                                    </Popover>
+                                )}
+                            />
+                            {errors.eventDate && (
+                                <p className="text-xs text-center text-red-600">{errors.eventDate.message}</p>
+                            )}
                         </Field>
 
                         <Field>
                             <FieldLabel htmlFor="eventType" className={labelClass}>
                                 Tipo de evento
                             </FieldLabel>
-                            <select id="eventType" className={`${controlClass} h-11`}>
+                            <select id="eventType" {...register("eventType")} className={`${controlClass} h-11`}>
                                 <option value="">Escolha uma opção</option>
+                                {EVENT_TYPES.map((type) => (
+                                    <option key={type} value={type}>{type}</option>
+                                ))}
                             </select>
+                            {errors.eventType && (
+                                <p className="text-xs text-center text-red-600">{errors.eventType.message}</p>
+                            )}
                         </Field>
 
                         <Field>
                             <FieldLabel htmlFor="startTime" className={labelClass}>
                                 Hora de início
                             </FieldLabel>
-                            <Input id="startTime" type="time" className={inputClass} />
+                            <select id="startTime" {...register("startTime")} className={`${controlClass} h-11`}>
+                                <option value="">Escolha a hora</option>
+                                {TIME_SLOTS.map((t) => (
+                                    <option key={t} value={t}>{t}</option>
+                                ))}
+                            </select>
+                            {errors.startTime && (
+                                <p className="text-xs text-center text-red-600">{errors.startTime.message}</p>
+                            )}
                         </Field>
 
                         <Field>
                             <FieldLabel htmlFor="endTime" className={labelClass}>
                                 Hora de fim
                             </FieldLabel>
-                            <Input id="endTime" type="time" className={inputClass} />
+                            <select id="endTime" {...register("endTime")} className={`${controlClass} h-11`}>
+                                <option value="">Escolha a hora</option>
+                                {TIME_SLOTS.map((t) => (
+                                    <option key={t} value={t}>{t}</option>
+                                ))}
+                            </select>
+                            {errors.endTime && (
+                                <p className="text-xs text-center text-red-600">{errors.endTime.message}</p>
+                            )}
                         </Field>
 
                         <Field>
@@ -69,46 +219,14 @@ export default function BookingForm() {
                                 inputMode="numeric"
                                 autoComplete="off"
                                 placeholder="Ex.: 120"
+                                {...register("guests")}
                                 className={inputClass}
                             />
+                            {errors.guests && (
+                                <p className="text-xs text-center text-red-600">{errors.guests.message}</p>
+                            )}
                         </Field>
                     </div>
-                </section>
-
-                <section className={card}>
-                    <fieldset>
-                        <legend className="text-lg font-medium">Serviços</legend>
-                        <p className="mt-1 text-sm text-muted-foreground">
-                            Escolha os serviços para o seu evento.
-                        </p>
-
-                        <ul className="mt-5 space-y-3">
-                            {services.map((item) => (
-                                <li key={item}>
-                                    <label className="flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-colors hover:bg-muted/40 has-checked:border-[#a68f2e] has-checked:bg-[#a68f2e]/5">
-                                        <input
-                                            type="checkbox"
-                                            className="mt-1 size-4 accent-[#8a7226]"
-                                        />
-                                        <span className="min-w-0 flex-1">
-                                            <span className="flex flex-wrap items-baseline justify-between gap-x-4">
-                                                <span className="font-medium">Serviço {item}</span>
-                                                <span className="text-sm">
-                                                    —{" "}
-                                                    <span className="text-xs text-muted-foreground">
-                                                        por evento
-                                                    </span>
-                                                </span>
-                                            </span>
-                                            <span className="mt-1 block text-xs text-muted-foreground">
-                                                Descrição do serviço
-                                            </span>
-                                        </span>
-                                    </label>
-                                </li>
-                            ))}
-                        </ul>
-                    </fieldset>
                 </section>
 
                 <section className={card}>
@@ -120,8 +238,50 @@ export default function BookingForm() {
                         id="notes"
                         rows={4}
                         aria-label="Observações"
+                        {...register("notes")}
                         className={`${controlClass} mt-4 py-2`}
                     />
+                    {errors.notes && (
+                        <p className="text-xs text-center text-red-600">{errors.notes.message}</p>
+                    )}
+                </section>
+
+                <section className={card}>
+                    <fieldset>
+                        <legend className="text-lg font-medium">Serviços</legend>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                            Escolha os serviços para o seu evento.
+                        </p>
+
+                        <ul className="mt-5 space-y-3">
+                            {services.map((service) => (
+                                <li key={service.id}>
+                                    <label className="flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-colors hover:bg-muted/40 has-checked:border-[#a68f2e] has-checked:bg-[#a68f2e]/5">
+                                        <input
+                                            type="checkbox"
+                                            value={service.id}
+                                            {...register("serviceIds")}
+                                            className="mt-1 size-4 accent-[#8a7226]"
+                                        />
+                                        <span className="min-w-0 flex-1">
+                                            <span className="flex flex-wrap items-baseline justify-between gap-x-4">
+                                                <span className="font-medium">{service.name}</span>
+                                                <span className="text-sm">
+                                                    {formatPrice(service.price)}{" "}
+                                                    <span className="text-xs text-muted-foreground">
+                                                        {UNIT_LABEL[service.unit]}
+                                                    </span>
+                                                </span>
+                                            </span>
+                                            <span className="mt-1 block text-xs text-muted-foreground">
+                                                {service.description}
+                                            </span>
+                                        </span>
+                                    </label>
+                                </li>
+                            ))}
+                        </ul>
+                    </fieldset>
                 </section>
             </div>
 
@@ -146,7 +306,7 @@ export default function BookingForm() {
                 </p>
 
                 <Button
-                    type="button"
+                    type="submit"
                     className="mt-5 h-11 w-full bg-[#8a7226] text-white hover:bg-[#a68f2e]"
                 >
                     Enviar pedido de reserva
