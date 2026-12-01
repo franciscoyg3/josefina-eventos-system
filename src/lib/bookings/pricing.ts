@@ -23,8 +23,10 @@ const toMinutes = (t: string) => {
 
 export function getDurationHours(start: string, end: string): number {
     if (!TIME.test(start) || !TIME.test(end)) return 0;
-    const diff = toMinutes(end) - toMinutes(start);
-    return diff > 0 ? diff / 60 : 0;
+    if (start === end) return 0;
+    let diff = toMinutes(end) - toMinutes(start);
+    if (diff < 0) diff += 24 * 60;
+    return diff / 60;
 }
 
 export function getGuestCount(guests: string): number {
