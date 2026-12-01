@@ -92,7 +92,7 @@ export const BookingSchema = z
 
         notes: z
             .string()
-            .min(5, "Use 5 caracteres no mínimo")
+            .trim()
             .max(MAX_NOTES, "Use no máximo 500 caracteres")
             .optional(),
     })
