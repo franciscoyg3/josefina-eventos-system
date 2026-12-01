@@ -271,16 +271,28 @@ export default function BookingForm() {
                         <ul className="mt-5 space-y-3">
                             {services.map((service) => (
                                 <li key={service.id}>
-                                    <label className="flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-colors hover:bg-muted/40 has-checked:border-[#a68f2e] has-checked:bg-[#a68f2e]/5">
+                                    <label
+                                        className={`flex items-start gap-3 rounded-lg border p-4 transition-colors has-checked:border-[#a68f2e] has-checked:bg-[#a68f2e]/5 ${service.isMain ? "cursor-not-allowed" : "cursor-pointer hover:bg-muted/40"
+                                            }`}
+                                    >
                                         <input
                                             type="checkbox"
                                             value={service.id}
+                                            aria-disabled={service.isMain}
                                             {...register("serviceIds")}
+                                            onClick={service.isMain ? (e) => e.preventDefault() : undefined}
                                             className="mt-1 size-4 accent-[#8a7226]"
                                         />
                                         <span className="min-w-0 flex-1">
                                             <span className="flex flex-wrap items-baseline justify-between gap-x-4">
-                                                <span className="font-medium">{service.name}</span>
+                                                <span className="font-medium">
+                                                    {service.name}
+                                                    {service.isMain && (
+                                                        <span className="ml-2 rounded bg-[#a68f2e]/15 px-1.5 py-0.5 text-[10px] font-normal text-[#8a7226]">
+                                                            Obrigatório
+                                                        </span>
+                                                    )}
+                                                </span>
                                                 <span className="text-sm">
                                                     {formatPrice(service.price)}{" "}
                                                     <span className="text-xs text-muted-foreground">
