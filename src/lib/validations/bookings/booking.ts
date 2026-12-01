@@ -96,18 +96,5 @@ export const BookingSchema = z
             .max(MAX_NOTES, "Use no máximo 500 caracteres")
             .optional(),
     })
-    .superRefine((data, ctx) => {
-        if (
-            timeRegex.test(data.startTime) &&
-            timeRegex.test(data.endTime) &&
-            data.endTime <= data.startTime
-        ) {
-            ctx.addIssue({
-                code: "custom",
-                path: ["endTime"],
-                message: "A hora de fim tem de ser depois da hora de início",
-            });
-        }
-    });
 
 export type BookingData = z.infer<typeof BookingSchema>;
