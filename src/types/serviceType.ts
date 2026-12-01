@@ -1,4 +1,4 @@
-type ServiceUnit = "event" | "hour" | "guest";
+export type ServiceUnit = "event" | "hour" | "guest";
 
 export type ServiceType = {
     id: string;
