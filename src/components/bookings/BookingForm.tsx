@@ -29,7 +29,48 @@ const inputClass = "h-11 focus-visible:border-[#a68f2e] focus-visible:ring-[#a68
 const controlClass =
     "w-full rounded-md border bg-background px-3 text-sm outline-none focus-visible:border-[#a68f2e] focus-visible:ring-[3px] focus-visible:ring-[#a68f2e]/30";
 
-const services = [1, 2, 3, 4, 5];
+const services: ServiceType[] = [
+    {
+        id: MAIN_SERVICE_ID,
+        name: "Aluguer do espaço",
+        description: "Salão com mesas, cadeiras, ar condicionado e sistema de som básico.",
+        price: 350000,
+        unit: "event",
+        isMain: true,
+    },
+    {
+        id: "catering",
+        name: "Catering",
+        description: "Buffet completo com entradas, prato principal, sobremesa e bebidas.",
+        price: 8500,
+        unit: "guest",
+        isMain: false,
+    },
+    {
+        id: "dj",
+        name: "DJ",
+        description: "DJ profissional com equipamento de som e iluminação.",
+        price: 60000,
+        unit: "event",
+        isMain: false,
+    },
+    {
+        id: "piscina",
+        name: "Piscina",
+        description: "Utilização da área da piscina, com segurança incluída.",
+        price: 25000,
+        unit: "hour",
+        isMain: false,
+    },
+    {
+        id: "decoracao",
+        name: "Decoração",
+        description: "Decoração temática da sala, centros de mesa e iluminação ambiente.",
+        price: 120000,
+        unit: "event",
+        isMain: false,
+    },
+];
 
 const UNIT_LABEL: Record<ServiceUnit, string> = {
     event: "por evento",
@@ -213,25 +254,27 @@ export default function BookingForm() {
                         </p>
 
                         <ul className="mt-5 space-y-3">
-                            {services.map((item) => (
-                                <li key={item}>
+                            {services.map((service) => (
+                                <li key={service.id}>
                                     <label className="flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-colors hover:bg-muted/40 has-checked:border-[#a68f2e] has-checked:bg-[#a68f2e]/5">
                                         <input
                                             type="checkbox"
+                                            value={service.id}
+                                            {...register("serviceIds")}
                                             className="mt-1 size-4 accent-[#8a7226]"
                                         />
                                         <span className="min-w-0 flex-1">
                                             <span className="flex flex-wrap items-baseline justify-between gap-x-4">
-                                                <span className="font-medium">Serviço {item}</span>
+                                                <span className="font-medium">{service.name}</span>
                                                 <span className="text-sm">
-                                                    —{" "}
+                                                    {formatPrice(service.price)}{" "}
                                                     <span className="text-xs text-muted-foreground">
-                                                        por evento
+                                                        {UNIT_LABEL[service.unit]}
                                                     </span>
                                                 </span>
                                             </span>
                                             <span className="mt-1 block text-xs text-muted-foreground">
-                                                Descrição do serviço
+                                                {service.description}
                                             </span>
                                         </span>
                                     </label>
