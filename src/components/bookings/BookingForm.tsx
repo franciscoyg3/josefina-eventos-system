@@ -1,5 +1,6 @@
 "use client";
 
+import { calculateSummary } from "@/lib/bookings/pricing";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -86,7 +87,7 @@ const formatPrice = (value: number) =>
     }).format(value);
 
 export default function BookingForm() {
-    const { register, handleSubmit, control, formState: { errors } } = useForm<BookingData>({
+    const { register, handleSubmit, control, watch, formState: { errors } } = useForm<BookingData>({
         resolver: zodResolver(BookingSchema),
         defaultValues: {
             eventName: "",
@@ -99,6 +100,19 @@ export default function BookingForm() {
             notes: "",
         },
     });
+
+    const [serviceIds, guests, startTime, endTime] = watch([
+        "serviceIds",
+        "guests",
+        "startTime",
+        "endTime",
+    ]);
+
+    const summary = calculateSummary(
+        services,
+        { serviceIds, guests, startTime, endTime },
+        formatPrice
+    );
 
     const bookingSubmitHandler = (data: BookingData) => {
         console.log(data);
@@ -290,16 +304,37 @@ export default function BookingForm() {
                 <h2 className="text-lg font-medium">Resumo do pedido</h2>
 
                 <ul className="mt-4 space-y-2 border-b pb-4">
-                    <li className="flex justify-between gap-3 text-sm">
-                        <span>Serviço selecionado</span>
-                        <span className="whitespace-nowrap">—</span>
-                    </li>
+                    {summary.lines.length === 0 ? (
+                        <li className="text-sm text-muted-foreground">Nenhum serviço selecionado</li>
+                    ) : (
+                        summary.lines.map((line) => (
+                            <li key={line.id} className="flex justify-between gap-3 text-sm">
+                                <span className="min-w-0">
+                                    {line.name}
+                                    {line.detail && (
+                                        <span className="block text-xs text-muted-foreground">{line.detail}</span>
+                                    )}
+                                </span>
+                                <span className="whitespace-nowrap">
+                                    {line.amount === null ? "—" : formatPrice(line.amount)}
+                                </span>
+                            </li>
+                        ))
+                    )}
                 </ul>
 
                 <div className="mt-4 flex items-baseline justify-between gap-3">
                     <span className="text-sm text-muted-foreground">Total estimado</span>
-                    <span className="text-xl font-medium">—</span>
+                    <span className="text-xl font-medium">
+                        {summary.lines.length ? formatPrice(summary.total) : "—"}
+                    </span>
                 </div>
+
+                {!summary.complete && (
+                    <p className="mt-2 text-xs text-muted-foreground">
+                        Indique os convidados e as horas para ver o total completo.
+                    </p>
+                )}
 
                 <p className="mt-5 text-xs leading-5 text-muted-foreground">
                     Analisamos o pedido em 24 horas. Se for aceite, tem mais 24 horas para
