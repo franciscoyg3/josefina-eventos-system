@@ -86,7 +86,7 @@ git clone https://github.com/franciscoyg3/josefina-eventos-system.git
 cd josefina-eventos
 npm install
 ```
-
+(These steps will only work once the project is complete.)
 Create a `.env` file with the database URL, the Auth.js secret, the Stripe keys, the Resend key and the cron secret, then run:
 
 ```bash
