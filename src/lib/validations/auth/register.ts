@@ -33,25 +33,3 @@ export const RegisterSchema = z.object({
 });
 
 export type RegisterData = z.infer<typeof RegisterSchema>;
-
-/**
- * Expected format of the registration form data and how it is stored
- *
- * name:            "João Conceição"        → first and last name, letters only (accents allowed),
- *                                             last name with at least 3 letters
- *                  stored as:              "João Conceição" (no leading/trailing spaces)
- *
- * email:           "joao@gmail.com"        → valid email address
- *                  stored as:              "joao@gmail.com"
- *
- * phone:           "946325252"             → 9 digits starting with 9
- *                  "946 325 252"           → spaces and hyphens are also accepted
- *                  "+244 946 325 252"      → the +244 prefix is also accepted
- *                  always stored as:       "+244946325252"
- *
- * password:        "MinhaSenha123"         → at least 8 characters
- *                  stored as:              hash (bcrypt/argon2), never as plain text
- *
- * confirmPassword: "MinhaSenha123"         → must match the password
- *                  stored as:              not stored, only used for validation
- */
