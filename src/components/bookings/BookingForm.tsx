@@ -178,10 +178,31 @@ export default function BookingForm() {
                                 inputMode="numeric"
                                 autoComplete="off"
                                 placeholder="Ex.: 120"
+                                {...register("guests")}
                                 className={inputClass}
                             />
+                            {errors.guests && (
+                                <p className="text-xs text-center text-red-600">{errors.guests.message}</p>
+                            )}
                         </Field>
                     </div>
+                </section>
+
+                <section className={card}>
+                    <h2 className="text-lg font-medium">Observações</h2>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                        Opcional. Conte-nos o que for importante para o evento.
+                    </p>
+                    <textarea
+                        id="notes"
+                        rows={4}
+                        aria-label="Observações"
+                        {...register("notes")}
+                        className={`${controlClass} mt-4 py-2`}
+                    />
+                    {errors.notes && (
+                        <p className="text-xs text-center text-red-600">{errors.notes.message}</p>
+                    )}
                 </section>
 
                 <section className={card}>
@@ -218,19 +239,6 @@ export default function BookingForm() {
                             ))}
                         </ul>
                     </fieldset>
-                </section>
-
-                <section className={card}>
-                    <h2 className="text-lg font-medium">Observações</h2>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                        Opcional. Conte-nos o que for importante para o evento.
-                    </p>
-                    <textarea
-                        id="notes"
-                        rows={4}
-                        aria-label="Observações"
-                        className={`${controlClass} mt-4 py-2`}
-                    />
                 </section>
             </div>
 
