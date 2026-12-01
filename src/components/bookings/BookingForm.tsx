@@ -263,7 +263,7 @@ export default function BookingForm() {
                 </p>
 
                 <Button
-                    type="button"
+                    type="submit"
                     className="mt-5 h-11 w-full bg-[#8a7226] text-white hover:bg-[#a68f2e]"
                 >
                     Enviar pedido de reserva
