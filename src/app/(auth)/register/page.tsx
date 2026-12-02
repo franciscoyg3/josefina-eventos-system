@@ -31,11 +31,11 @@ export default function Register() {
     <main className="grid min-h-screen md:grid-cols-2">
       <section className="flex items-center justify-center px-6 py-12">
         <div className="w-full max-w-sm">
-            <Link href="/">
-              <h1 className={`${cormorant.className} text-4xl text-[#8a7226]`}>
+          <Link href="/">
+            <h1 className={`${cormorant.className} text-4xl text-[#8a7226]`}>
               Josefina Eventos
-              </h1>
-            </Link>
+            </h1>
+          </Link>
           <p className="mt-3 text-sm leading-6 text-neutral-600">
             Crie a sua conta para consultar datas e pedir a sua reserva.
           </p>
@@ -53,11 +53,18 @@ export default function Register() {
                     autoComplete="name"
                     placeholder="Insira o seu nome completo"
                     required
+                    aria-invalid={errors.name ? "true" : "false"}
                     {...register("name")}
-                    className={inputClass}
+                    className={`${inputClass} ${
+                      errors.name
+                        ? "border-red-500 focus-visible:ring-red-500"
+                        : ""
+                    }`}
                   />
                   {errors.name && (
-                    <p className="text-xs text-center text-red-600">{errors.name.message}</p>
+                    <p className="text-xs text-center text-red-600">
+                      {errors.name.message}
+                    </p>
                   )}
                 </Field>
 
@@ -71,11 +78,18 @@ export default function Register() {
                     autoComplete="email"
                     placeholder="exemplo@email.com"
                     required
+                    aria-invalid={errors.email ? "true" : "false"}
                     {...register("email")}
-                    className={inputClass}
+                    className={`${inputClass} ${
+                      errors.email
+                        ? "border-red-500 focus-visible:ring-red-500"
+                        : ""
+                    }`}
                   />
                   {errors.email && (
-                    <p className="text-xs text-center text-red-600">{errors.email.message}</p>
+                    <p className="text-xs text-center text-red-600">
+                      {errors.email.message}
+                    </p>
                   )}
                 </Field>
 
@@ -90,11 +104,18 @@ export default function Register() {
                     autoComplete="tel"
                     placeholder="+244 9XXXXXXXX"
                     required
+                    aria-invalid={errors.phone ? "true" : "false"}
                     {...register("phone")}
-                    className={inputClass}
+                    className={`${inputClass} ${
+                      errors.phone
+                        ? "border-red-500 focus-visible:ring-red-500"
+                        : ""
+                    }`}
                   />
                   {errors.phone && (
-                    <p className="text-xs text-center text-red-600">{errors.phone.message}</p>
+                    <p className="text-xs text-center text-red-600">
+                      {errors.phone.message}
+                    </p>
                   )}
                 </Field>
 
@@ -109,11 +130,18 @@ export default function Register() {
                     minLength={8}
                     placeholder="Mínimo 8 caracteres"
                     required
+                    aria-invalid={errors.password ? "true" : "false"}
                     {...register("password")}
-                    className={inputClass}
+                    className={`${inputClass} ${
+                      errors.password
+                        ? "border-red-500 focus-visible:ring-red-500"
+                        : ""
+                    }`}
                   />
                   {errors.password && (
-                    <p className="text-xs text-center text-red-600">{errors.password.message}</p>
+                    <p className="text-xs text-center text-red-600">
+                      {errors.password.message}
+                    </p>
                   )}
                 </Field>
 
@@ -128,11 +156,18 @@ export default function Register() {
                     minLength={8}
                     placeholder="Repita a palavra-passe"
                     required
+                    aria-invalid={errors.confirmPassword ? "true" : "false"}
                     {...register("confirmPassword")}
-                    className={inputClass}
+                    className={`${inputClass} ${
+                      errors.confirmPassword
+                        ? "border-red-500 focus-visible:ring-red-500"
+                        : ""
+                    }`}
                   />
                   {errors.confirmPassword && (
-                    <p className="text-xs text-center text-red-600">{errors.confirmPassword.message}</p>
+                    <p className="text-xs text-center text-red-600">
+                      {errors.confirmPassword.message}
+                    </p>
                   )}
                 </Field>
               </FieldGroup>
