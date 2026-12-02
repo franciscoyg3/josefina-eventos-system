@@ -35,12 +35,18 @@ export default function ForgotPassword() {
         </p>
 
         {sent ? (
-          <div role="status" className="mt-8 rounded-md border border-[#8a7226]/30 bg-[#fcfafa] p-4 text-sm text-neutral-700">
-            Se existir uma conta com o e-mail enviado, vai
-            receber as instruções em breve. Verifique também a pasta de spam.
+          <div
+            role="status"
+            className="mt-8 rounded-md border border-[#8a7226]/30 bg-[#fcfafa] p-4 text-sm text-neutral-700"
+          >
+            Se existir uma conta com o e-mail enviado, vai receber as instruções
+            em breve. Verifique também a pasta de spam.
           </div>
         ) : (
-            <form onSubmit={handleSubmit(ForgotPasswordSubmitHandler)} className="mt-8 text-left">
+          <form
+            onSubmit={handleSubmit(ForgotPasswordSubmitHandler)}
+            className="mt-8 text-left"
+          >
             <Field>
               <FieldLabel
                 htmlFor="email"
@@ -54,12 +60,19 @@ export default function ForgotPassword() {
                 autoComplete="email"
                 placeholder="Insira o seu e-mail"
                 required
+                aria-invalid={errors.email ? "true" : "false"}
                 {...register("email")}
-                className="h-11 bg-[#fcfafa] focus-visible:border-[#a68f2e] focus-visible:ring-[#a68f2e]/30"
+                className={`h-11 bg-[#fcfafa] focus-visible:border-[#a68f2e] focus-visible:ring-[#a68f2e]/30 ${
+                  errors.email
+                    ? "border-red-500 focus-visible:ring-red-500"
+                    : ""
+                }`}
               />
-                {errors.email && (
-                  <p className="text-xs text-center text-red-600 my-5">{errors.email.message}</p>
-                )}
+              {errors.email && (
+                <p className="text-xs text-center text-red-600 my-5">
+                  {errors.email.message}
+                </p>
+              )}
             </Field>
 
             <button
