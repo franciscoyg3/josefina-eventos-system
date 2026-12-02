@@ -79,11 +79,18 @@ export default function Login() {
                     autoComplete="email"
                     placeholder="Insira o seu e-mail"
                     required
+                    aria-invalid={errors.email ? "true" : "false"}
                     {...register("email")}
-                    className={inputClass}
+                    className={`${inputClass} ${
+                      errors.email
+                        ? "border-red-500 focus-visible:ring-red-500"
+                        : ""
+                    }`}
                   />
                   {errors.email && (
-                    <p className="text-xs text-center text-red-600">{errors.email.message}</p>
+                    <p className="text-xs text-center text-red-600">
+                      {errors.email.message}
+                    </p>
                   )}
                 </Field>
 
@@ -97,11 +104,18 @@ export default function Login() {
                     autoComplete="current-password"
                     placeholder="••••••••"
                     required
+                    aria-invalid={errors.password ? "true" : "false"}
                     {...register("password")}
-                    className={inputClass}
+                    className={`${inputClass} ${
+                      errors.password
+                        ? "border-red-500 focus-visible:ring-red-500"
+                        : ""
+                    }`}
                   />
                   {errors.password && (
-                    <p className="text-xs text-center text-red-600">{errors.password.message}</p>
+                    <p className="text-xs text-center text-red-600">
+                      {errors.password.message}
+                    </p>
                   )}
                   <Link
                     href="/forgot-password"
