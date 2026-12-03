@@ -15,27 +15,24 @@ const card = "rounded-xl border bg-card p-6";
 const labelClass = "text-xs text-muted-foreground";
 const inputClass = "h-11 focus-visible:border-[#a68f2e] focus-visible:ring-[#a68f2e]/30";
 
-const defaultValues: PlaceInfoData = {
-  name: "Josefina Eventos",
-  maxCapacity: 200,
-  email: "josefina_eventos@gmail.com",
-  phone: "937 006 425",
-  address: "Rua da Dona Chepa, Benfica, Luanda",
-  minNoticeHours: 48,
-  reviewDeadlineHours: 24,
-  paymentDeadlineHours: 24,
-};
-
 export default function SettingsForm() {
   const [saved, setSaved] = useState(false);
   const {
     register,
     handleSubmit,
-    reset,
     formState: { errors },
   } = useForm<PlaceInfoData>({
     resolver: zodResolver(PlaceInfoSchema),
-    defaultValues,
+    defaultValues: {
+      name: "Josefina Eventos",
+      maxCapacity: 200,
+      email: "josefina_eventos@gmail.com",
+      phone: "937 006 425",
+      address: "Rua da Dona Chepa, Benfica, Luanda",
+      minNoticeHours: 48,
+      reviewDeadlineHours: 24,
+      paymentDeadlineHours: 24,
+    },
   });
 
   const settingsSubmitHandler = (data: PlaceInfoData) => {
@@ -247,7 +244,6 @@ export default function SettingsForm() {
           variant="outline"
           className="h-10"
           onClick={() => {
-            reset(defaultValues);
             setSaved(false);
           }}
         >
