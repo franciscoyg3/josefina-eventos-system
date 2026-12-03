@@ -75,13 +75,20 @@ export default function InviteAdminDialog() {
               <DialogHeader>
                 <DialogTitle>Convidar administrador</DialogTitle>
                 <DialogDescription>
-                  A pessoa recebe um link por e-mail para criar a conta com acesso ao painel.
+                  A pessoa recebe um link por e-mail para criar a conta com
+                  acesso ao painel.
                 </DialogDescription>
               </DialogHeader>
 
-              <form onSubmit={handleSubmit(InviteAdminSubmitHandler)} className="space-y-5">
+              <form
+                onSubmit={handleSubmit(InviteAdminSubmitHandler)}
+                className="space-y-5"
+              >
                 <Field>
-                  <FieldLabel htmlFor="invite-email" className="text-xs text-muted-foreground">
+                  <FieldLabel
+                    htmlFor="invite-email"
+                    className="text-xs text-muted-foreground"
+                  >
                     E-mail
                   </FieldLabel>
                   <Input
@@ -90,19 +97,33 @@ export default function InviteAdminDialog() {
                     autoComplete="off"
                     placeholder="nome@exemplo.com"
                     required
+                    aria-invalid={errors.email ? "true" : "false"}
                     {...register("email")}
-                    className="h-11 focus-visible:border-[#a68f2e] focus-visible:ring-[#a68f2e]/30"
+                    className={`h-11 focus-visible:border-[#a68f2e] focus-visible:ring-[#a68f2e]/30 ${
+                      errors.email
+                        ? "border-red-500 focus-visible:ring-red-500"
+                        : ""
+                    }`}
                   />
-                    {errors.email && (
-                      <p className="text-xs text-center text-red-600">{errors.email.message}</p>
-                    )}
+                  {errors.email && (
+                    <p className="text-xs text-center text-red-600">
+                      {errors.email.message}
+                    </p>
+                  )}
                 </Field>
 
                 <DialogFooter>
-                  <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => handleOpenChange(false)}
+                  >
                     Cancelar
                   </Button>
-                  <Button type="submit" className="bg-[#8a7226] text-white hover:bg-[#a68f2e]">
+                  <Button
+                    type="submit"
+                    className="bg-[#8a7226] text-white hover:bg-[#a68f2e]"
+                  >
                     Enviar convite
                   </Button>
                 </DialogFooter>
