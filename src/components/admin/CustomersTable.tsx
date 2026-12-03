@@ -19,7 +19,7 @@ export default function CustomersTable({ customers }: { customers: AdminCustomer
   return (
     <div className="space-y-4">
       <div className="relative max-w-sm">
-        <label htmlFor="customer-search" className="sr-only">
+        <label htmlFor="customerSearch" className="sr-only">
           Pesquisar clientes
         </label>
         <Search
@@ -27,7 +27,7 @@ export default function CustomersTable({ customers }: { customers: AdminCustomer
           className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
         />
         <input
-          id="customer-search"
+          id="customerSearch"
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
