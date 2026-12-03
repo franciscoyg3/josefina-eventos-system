@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const rejectionSchema = z.object({
-    reason: z
+    rejectionReason: z
         .string({ error: "O motivo da recusa é obrigatório" })
         .trim()
         .min(5, "Explique o motivo com pelo menos 5 caracteres")

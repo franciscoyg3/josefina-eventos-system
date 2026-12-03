@@ -33,7 +33,7 @@ const filters: { value: Filter; label: string }[] = [
 ];
 
 const textareaClass =
-  "w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus-visible:border-[#a68f2e] focus-visible:ring-[3px] focus-visible:ring-[#a68f2e]/30";
+  "w-full rounded-md border bg-background px-3 py-2 text-sm my-4 focus-visible:border-[#a68f2e] focus-visible:ring-[3px] focus-visible:ring-[#a68f2e]/30";
 
 function deadlineText(booking: AdminBooking) {
   if (!booking.deadline) return null;
@@ -61,7 +61,7 @@ export default function ReservationsTable({
     formState: { errors },
   } = useForm<RejectionData>({
     resolver: zodResolver(rejectionSchema),
-    defaultValues: { reason: "" },
+    defaultValues: { rejectionReason: "" },
   });
 
   const counts = useMemo(() => {
@@ -96,18 +96,22 @@ export default function ReservationsTable({
     reset();
   };
 
-  const confirmReject = ({ reason }: RejectionData) => {
+  const confirmReject = ({ rejectionReason }: RejectionData) => {
     if (!rejecting) return;
     const id = rejecting.id;
 
     // call server action to reject and
     // send rejection reason by email
     setBookings((current) =>
-      current.map(
-        (b): AdminBooking =>
-          b.id === id
-            ? { ...b, status: "REJECTED", deadline: undefined, rejectionReason: reason }
-            : b,
+      current.map((b): AdminBooking =>
+        b.id === id
+          ? {
+              ...b,
+              status: "REJECTED",
+              deadline: undefined,
+              rejectionReason: rejectionReason,
+            }
+          : b,
       ),
     );
     closeReject();
@@ -115,7 +119,11 @@ export default function ReservationsTable({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por estado">
+      <div
+        className="flex flex-wrap gap-2"
+        role="group"
+        aria-label="Filtrar por estado"
+      >
         {filters.map((item) => (
           <button
             key={item.value}
@@ -129,7 +137,9 @@ export default function ReservationsTable({
             }`}
           >
             {item.label}
-            <span className="ml-1.5 text-xs opacity-80">{counts[item.value] ?? 0}</span>
+            <span className="ml-1.5 text-xs opacity-80">
+              {counts[item.value] ?? 0}
+            </span>
           </button>
         ))}
       </div>
@@ -138,18 +148,33 @@ export default function ReservationsTable({
         <table className="w-full min-w-232 text-sm">
           <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
             <tr>
-              <th scope="col" className="px-4 py-3 font-medium">Pedido</th>
-              <th scope="col" className="px-4 py-3 font-medium">Evento</th>
-              <th scope="col" className="px-4 py-3 font-medium">Valor</th>
-              <th scope="col" className="px-4 py-3 font-medium">Estado</th>
-              <th scope="col" className="px-4 py-3 font-medium">Prazo</th>
-              <th scope="col" className="px-4 py-3 text-right font-medium">Ações</th>
+              <th scope="col" className="px-4 py-3 font-medium">
+                Pedido
+              </th>
+              <th scope="col" className="px-4 py-3 font-medium">
+                Evento
+              </th>
+              <th scope="col" className="px-4 py-3 font-medium">
+                Valor
+              </th>
+              <th scope="col" className="px-4 py-3 font-medium">
+                Estado
+              </th>
+              <th scope="col" className="px-4 py-3 font-medium">
+                Prazo
+              </th>
+              <th scope="col" className="px-4 py-3 text-right font-medium">
+                Ações
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y">
             {visible.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">
+                <td
+                  colSpan={6}
+                  className="px-4 py-10 text-center text-muted-foreground"
+                >
                   Não há reservas neste estado.
                 </td>
               </tr>
@@ -159,18 +184,23 @@ export default function ReservationsTable({
               <tr key={booking.id} className="align-top">
                 <td className="px-4 py-4">
                   <p className="font-medium">{booking.customerName}</p>
-                  <p className="text-xs text-muted-foreground">{booking.code}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {booking.code}
+                  </p>
                 </td>
                 <td className="px-4 py-4">
                   <p>{booking.eventType}</p>
                   <p className="text-xs text-muted-foreground">
-                    {formatDate(booking.eventDate)}, {booking.startTime}–{booking.endTime}
+                    {formatDate(booking.eventDate)}, {booking.startTime}–
+                    {booking.endTime}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {booking.services.join(", ")}
                   </p>
                 </td>
-                <td className="px-4 py-4 whitespace-nowrap">{formatKwanza(booking.amount)}</td>
+                <td className="px-4 py-4 whitespace-nowrap">
+                  {formatKwanza(booking.amount)}
+                </td>
                 <td className="px-4 py-4">
                   <BookingStatusBadge status={booking.status} />
                   {booking.rejectionReason && (
@@ -203,7 +233,9 @@ export default function ReservationsTable({
                       </Button>
                     </div>
                   ) : (
-                    <p className="text-right text-xs text-muted-foreground">Sem ações</p>
+                    <p className="text-right text-xs text-muted-foreground">
+                      Sem ações
+                    </p>
                   )}
                 </td>
               </tr>
@@ -212,29 +244,44 @@ export default function ReservationsTable({
         </table>
       </div>
 
-      <Dialog open={rejecting !== null} onOpenChange={(open) => !open && closeReject()}>
+      <Dialog
+        open={rejecting !== null}
+        onOpenChange={(open) => !open && closeReject()}
+      >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Recusar pedido {rejecting?.code}</DialogTitle>
             <DialogDescription>
-              O cliente recebe este motivo por e-mail e a data volta a ficar livre.
+              O cliente recebe este motivo por e-mail e a data volta a ficar
+              livre.
             </DialogDescription>
           </DialogHeader>
 
-          <form noValidate onSubmit={handleSubmit(confirmReject)} className="space-y-4">
+          <form
+            noValidate
+            onSubmit={handleSubmit(confirmReject)}
+            className="space-y-4"
+          >
             <div className="space-y-2">
-              <label htmlFor="rejection-reason" className="text-sm font-medium">
+              <label htmlFor="rejectionReason" className="text-sm font-medium">
                 Motivo da recusa
               </label>
               <textarea
-                id="rejection-reason"
+                id="rejectionReason"
                 rows={4}
+                aria-invalid={errors.rejectionReason ? "true" : "false"}
                 placeholder="Explique ao cliente porque não é possível aceitar o pedido."
-                className={textareaClass}
-                {...register("reason")}
+                className={`${textareaClass} ${
+                  errors.rejectionReason
+                    ? "border-red-500 focus-visible:ring-red-500"
+                    : ""
+                }`}
+                {...register("rejectionReason")}
               />
-              {errors.reason && (
-                <p className="text-xs text-red-600">{errors.reason.message}</p>
+              {errors.rejectionReason && (
+                <p className="text-xs text-red-600">
+                  {errors.rejectionReason.message}
+                </p>
               )}
             </div>
 
