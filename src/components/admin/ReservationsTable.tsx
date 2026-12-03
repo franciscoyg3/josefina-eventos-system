@@ -61,7 +61,7 @@ export default function ReservationsTable({
     formState: { errors },
   } = useForm<RejectionData>({
     resolver: zodResolver(rejectionSchema),
-    defaultValues: { reason: "" },
+    defaultValues: { rejectionReason: "" },
   });
 
   const counts = useMemo(() => {
@@ -96,18 +96,22 @@ export default function ReservationsTable({
     reset();
   };
 
-  const confirmReject = ({ reason }: RejectionData) => {
+  const confirmReject = ({ rejectionReason }: RejectionData) => {
     if (!rejecting) return;
     const id = rejecting.id;
 
     // call server action to reject and
     // send rejection reason by email
     setBookings((current) =>
-      current.map(
-        (b): AdminBooking =>
-          b.id === id
-            ? { ...b, status: "REJECTED", deadline: undefined, rejectionReason: reason }
-            : b,
+      current.map((b): AdminBooking =>
+        b.id === id
+          ? {
+              ...b,
+              status: "REJECTED",
+              deadline: undefined,
+              rejectionReason: rejectionReason,
+            }
+          : b,
       ),
     );
     closeReject();
