@@ -55,11 +55,11 @@ export default function SettingsForm() {
 
         <div className="mt-6 grid gap-5 sm:grid-cols-2">
           <Field>
-            <FieldLabel htmlFor="space-name" className={labelClass}>
+            <FieldLabel htmlFor="name" className={labelClass}>
               Nome do espaço
             </FieldLabel>
             <Input
-              id="space-name"
+              id="name"
               aria-invalid={errors.name ? "true" : "false"}
               className={`${inputClass} ${
                 errors.name ? "border-red-500 focus-visible:ring-red-500" : ""
@@ -73,11 +73,11 @@ export default function SettingsForm() {
             )}
           </Field>
           <Field>
-            <FieldLabel htmlFor="capacity" className={labelClass}>
+            <FieldLabel htmlFor="maxCapacity" className={labelClass}>
               Capacidade máxima (convidados)
             </FieldLabel>
             <Input
-              id="capacity"
+              id="maxCapacity"
               type="number"
               aria-invalid={errors.maxCapacity ? "true" : "false"}
               className={`${inputClass} ${
@@ -94,11 +94,11 @@ export default function SettingsForm() {
             )}
           </Field>
           <Field>
-            <FieldLabel htmlFor="contact-email" className={labelClass}>
+            <FieldLabel htmlFor="email" className={labelClass}>
               E-mail de contacto
             </FieldLabel>
             <Input
-              id="contact-email"
+              id="email"
               type="email"
               aria-invalid={errors.email ? "true" : "false"}
               className={`${inputClass} ${
@@ -113,11 +113,11 @@ export default function SettingsForm() {
             )}
           </Field>
           <Field>
-            <FieldLabel htmlFor="contact-phone" className={labelClass}>
+            <FieldLabel htmlFor="phone" className={labelClass}>
               Telefone
             </FieldLabel>
             <Input
-              id="contact-phone"
+              id="phone"
               type="tel"
               inputMode="tel"
               aria-invalid={errors.phone ? "true" : "false"}
@@ -165,11 +165,11 @@ export default function SettingsForm() {
 
         <div className="mt-6 grid gap-5 sm:grid-cols-3">
           <Field>
-            <FieldLabel htmlFor="min-notice" className={labelClass}>
+            <FieldLabel htmlFor="minNotice" className={labelClass}>
               Antecedência mínima
             </FieldLabel>
             <Input
-              id="min-notice"
+              id="minNotice"
               type="number"
               aria-invalid={errors.minNoticeHours ? "true" : "false"}
               className={`${inputClass} ${
@@ -186,11 +186,11 @@ export default function SettingsForm() {
             )}
           </Field>
           <Field>
-            <FieldLabel htmlFor="review-window" className={labelClass}>
+            <FieldLabel htmlFor="reviewDeadlineHours" className={labelClass}>
               Prazo de análise
             </FieldLabel>
             <Input
-              id="review-window"
+              id="reviewDeadlineHours"
               type="number"
               aria-invalid={errors.reviewDeadlineHours ? "true" : "false"}
               className={`${inputClass} ${
@@ -207,15 +207,17 @@ export default function SettingsForm() {
             )}
           </Field>
           <Field>
-            <FieldLabel htmlFor="payment-window" className={labelClass}>
+            <FieldLabel htmlFor="paymentDeadlineHours" className={labelClass}>
               Prazo de pagamento
             </FieldLabel>
             <Input
-              id="payment-window"
+              id="paymentDeadlineHours"
               type="number"
               aria-invalid={errors.paymentDeadlineHours ? "true" : "false"}
               className={`${inputClass} ${
-                errors.paymentDeadlineHours ? "border-red-500 focus-visible:ring-red-500" : ""
+                errors.paymentDeadlineHours
+                  ? "border-red-500 focus-visible:ring-red-500"
+                  : ""
               }`}
               {...register("paymentDeadlineHours", { valueAsNumber: true })}
             />
