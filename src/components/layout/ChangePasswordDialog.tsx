@@ -56,7 +56,10 @@ export default function ChangePasswordDialog() {
             </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleSubmit(changePasswordSubmitHandler)} className="space-y-5">
+          <form
+            onSubmit={handleSubmit(changePasswordSubmitHandler)}
+            className="space-y-5"
+          >
             <Field>
               <FieldLabel htmlFor="currentPassword" className={labelClass}>
                 Palavra-passe atual
@@ -67,11 +70,16 @@ export default function ChangePasswordDialog() {
                 autoComplete="current-password"
                 minLength={8}
                 required
+                aria-invalid={errors.password ? "true" : "false"}
                 {...register("password")}
-                className={inputClass}
+                className={`${inputClass} ${
+                  errors.password ? "border-red-500 focus-visible:ring-red-500" : ""
+                }`}
               />
               {errors.password && (
-                <p className="text-xs text-center text-red-600">{errors.password.message}</p>
+                <p className="text-xs text-center text-red-600">
+                  {errors.password.message}
+                </p>
               )}
             </Field>
 
@@ -85,11 +93,18 @@ export default function ChangePasswordDialog() {
                 autoComplete="new-password"
                 minLength={8}
                 required
+                aria-invalid={errors.newPassword ? "true" : "false"}
                 {...register("newPassword")}
-                className={inputClass}
+                className={`${inputClass} ${
+                  errors.newPassword
+                    ? "border-red-500 focus-visible:ring-red-500"
+                    : ""
+                }`}
               />
               {errors.newPassword && (
-                <p className="text-xs text-center text-red-600">{errors.newPassword.message}</p>
+                <p className="text-xs text-center text-red-600">
+                  {errors.newPassword.message}
+                </p>
               )}
             </Field>
 
@@ -103,11 +118,18 @@ export default function ChangePasswordDialog() {
                 autoComplete="new-password"
                 minLength={8}
                 required
+                aria-invalid={errors.confirmPassword ? "true" : "false"}
                 {...register("confirmPassword")}
-                className={inputClass}
+                className={`${inputClass} ${
+                  errors.confirmPassword
+                    ? "border-red-500 focus-visible:ring-red-500"
+                    : ""
+                }`}
               />
               {errors.confirmPassword && (
-                <p className="text-xs text-center text-red-600">{errors.confirmPassword.message}</p>
+                <p className="text-xs text-center text-red-600">
+                  {errors.confirmPassword.message}
+                </p>
               )}
             </Field>
 

@@ -63,9 +63,14 @@ export default function Profile() {
 
       <section className={card}>
         <h2 className="text-lg font-medium">Informações pessoais</h2>
-        <p className="text-sm text-muted-foreground">Usadas nas suas reservas.</p>
+        <p className="text-sm text-muted-foreground">
+          Usadas nas suas reservas.
+        </p>
 
-        <form onSubmit={handleSubmit(personalDataSubmitHandler)} className="mt-6 space-y-6">
+        <form
+          onSubmit={handleSubmit(personalDataSubmitHandler)}
+          className="mt-6 space-y-6"
+        >
           <div className="grid gap-5 sm:grid-cols-2">
             <Field>
               <FieldLabel htmlFor="name" className={labelClass}>
@@ -77,11 +82,16 @@ export default function Profile() {
                 autoComplete="name"
                 defaultValue={user.name}
                 required
+                aria-invalid={errors.name ? "true" : "false"}
                 {...register("name")}
-                className={inputClass}
+                className={`${inputClass} ${
+                  errors.name ? "border-red-500 focus-visible:ring-red-500" : ""
+                }`}
               />
               {errors.name && (
-                <p className="text-xs text-center text-red-600">{errors.name.message}</p>
+                <p className="text-xs text-center text-red-600">
+                  {errors.name.message}
+                </p>
               )}
             </Field>
 
@@ -97,10 +107,17 @@ export default function Profile() {
                 placeholder="+244 9XXXXXXXX"
                 defaultValue={user.phone}
                 {...register("phone")}
-                className={inputClass}
+                aria-invalid={errors.phone ? "true" : "false"}
+                className={`${inputClass} ${
+                  errors.phone
+                    ? "border-red-500 focus-visible:ring-red-500"
+                    : ""
+                }`}
               />
               {errors.phone && (
-                <p className="text-xs text-center text-red-600">{errors.phone.message}</p>
+                <p className="text-xs text-center text-red-600">
+                  {errors.phone.message}
+                </p>
               )}
             </Field>
 
@@ -114,11 +131,18 @@ export default function Profile() {
                 autoComplete="email"
                 defaultValue={user.email}
                 required
+                aria-invalid={errors.email ? "true" : "false"}
                 {...register("email")}
-                className={inputClass}
+                className={`${inputClass} ${
+                  errors.email
+                    ? "border-red-500 focus-visible:ring-red-500"
+                    : ""
+                }`}
               />
               {errors.email && (
-                <p className="text-xs text-center text-red-600">{errors.email.message}</p>
+                <p className="text-xs text-center text-red-600">
+                  {errors.email.message}
+                </p>
               )}
             </Field>
           </div>
@@ -136,7 +160,7 @@ export default function Profile() {
           </div>
         </form>
       </section>
-      
+
       <section
         className={`${card} flex flex-wrap items-center justify-between gap-4`}
       >
