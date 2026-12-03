@@ -188,11 +188,11 @@ export default function ServicesManager({
             className="space-y-5"
           >
             <Field>
-              <FieldLabel htmlFor="service-name" className={labelClass}>
+              <FieldLabel htmlFor="name" className={labelClass}>
                 Nome
               </FieldLabel>
               <Input
-                id="service-name"
+                id="name"
                 defaultValue={current?.name}
                 required
                 aria-invalid={errors.name ? "true" : "false"}
@@ -210,11 +210,11 @@ export default function ServicesManager({
 
             <div className="grid gap-5 sm:grid-cols-2">
               <Field>
-                <FieldLabel htmlFor="service-category" className={labelClass}>
+                <FieldLabel htmlFor="category" className={labelClass}>
                   Categoria
                 </FieldLabel>
                 <select
-                  id="service-category"
+                  id="category"
                   defaultValue={current?.category ?? "EXTRA"}
                   {...register("category")}
                   aria-invalid={errors.category ? "true" : "false"}
@@ -235,11 +235,11 @@ export default function ServicesManager({
               </Field>
 
               <Field>
-                <FieldLabel htmlFor="service-price" className={labelClass}>
+                <FieldLabel htmlFor="price" className={labelClass}>
                   Preço (Kz)
                 </FieldLabel>
                 <Input
-                  id="service-price"
+                  id="price"
                   type="number"
                   min={0}
                   step={500}
@@ -261,11 +261,11 @@ export default function ServicesManager({
             </div>
 
             <Field>
-              <FieldLabel htmlFor="service-unit" className={labelClass}>
+              <FieldLabel htmlFor="billingType" className={labelClass}>
                 Cobrança
               </FieldLabel>
               <select
-                id="service-unit"
+                id="billingType"
                 defaultValue={current?.category ?? "Selecionar"}
                 {...register("billingType")}
                 aria-invalid={errors.billingType ? "true" : "false"}
@@ -277,6 +277,7 @@ export default function ServicesManager({
               >
                 <option value="per_guest">Por convidado</option>
                 <option value="per_event">Por evento</option>
+                <option value="per_hour">Por hora</option>
               </select>
               {errors.billingType && (
                 <p className="text-xs text-center text-red-600">
@@ -286,11 +287,11 @@ export default function ServicesManager({
             </Field>
 
             <Field>
-              <FieldLabel htmlFor="service-description" className={labelClass}>
+              <FieldLabel htmlFor="description" className={labelClass}>
                 Descrição
               </FieldLabel>
               <textarea
-                id="service-description"
+                id="description"
                 rows={3}
                 defaultValue={current?.description}
                 {...register("description")}
