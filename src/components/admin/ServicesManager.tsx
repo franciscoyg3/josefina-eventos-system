@@ -74,18 +74,32 @@ export default function ServicesManager({
         <table className="w-full min-w-208 text-sm">
           <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
             <tr>
-              <th scope="col" className="px-4 py-3 font-medium">Serviço</th>
-              <th scope="col" className="px-4 py-3 font-medium">Categoria</th>
-              <th scope="col" className="px-4 py-3 font-medium">Preço</th>
-              <th scope="col" className="px-4 py-3 font-medium">Disponível</th>
-              <th scope="col" className="px-4 py-3 text-right font-medium">Ações</th>
+              <th scope="col" className="px-4 py-3 font-medium">
+                Serviço
+              </th>
+              <th scope="col" className="px-4 py-3 font-medium">
+                Categoria
+              </th>
+              <th scope="col" className="px-4 py-3 font-medium">
+                Preço
+              </th>
+              <th scope="col" className="px-4 py-3 font-medium">
+                Disponível
+              </th>
+              <th scope="col" className="px-4 py-3 text-right font-medium">
+                Ações
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y">
             {services.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-4 py-10 text-center text-muted-foreground">
-                  Ainda não há serviços. Adicione o primeiro para os clientes o poderem escolher.
+                <td
+                  colSpan={5}
+                  className="px-4 py-10 text-center text-muted-foreground"
+                >
+                  Ainda não há serviços. Adicione o primeiro para os clientes o
+                  poderem escolher.
                 </td>
               </tr>
             )}
@@ -103,7 +117,9 @@ export default function ServicesManager({
                 </td>
                 <td className="px-4 py-4 whitespace-nowrap">
                   {formatKwanza(service.price)}
-                  <span className="block text-xs text-muted-foreground">{service.unit}</span>
+                  <span className="block text-xs text-muted-foreground">
+                    {service.unit}
+                  </span>
                 </td>
                 <td className="px-4 py-4">
                   <button
@@ -151,12 +167,18 @@ export default function ServicesManager({
         </table>
       </div>
 
-      <Dialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
+      <Dialog
+        open={editing !== null}
+        onOpenChange={(open) => !open && setEditing(null)}
+      >
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>{current ? "Editar serviço" : "Adicionar serviço"}</DialogTitle>
+            <DialogTitle>
+              {current ? "Editar serviço" : "Adicionar serviço"}
+            </DialogTitle>
             <DialogDescription>
-              Os clientes veem o nome, a descrição e o preço ao criar uma reserva.
+              Os clientes veem o nome, a descrição e o preço ao criar uma
+              reserva.
             </DialogDescription>
           </DialogHeader>
 
@@ -166,88 +188,138 @@ export default function ServicesManager({
             className="space-y-5"
           >
             <Field>
-              <FieldLabel htmlFor="service-name" className={labelClass}>Nome</FieldLabel>
+              <FieldLabel htmlFor="service-name" className={labelClass}>
+                Nome
+              </FieldLabel>
               <Input
                 id="service-name"
                 defaultValue={current?.name}
                 required
+                aria-invalid={errors.name ? "true" : "false"}
                 {...register("name")}
-                className={inputClass}
+                className={`${inputClass} ${
+                  errors.name ? "border-red-500 focus-visible:ring-red-500" : ""
+                }`}
               />
               {errors.name && (
-                <p className="text-xs text-center text-red-600">{errors.name.message}</p>
+                <p className="text-xs text-center text-red-600">
+                  {errors.name.message}
+                </p>
               )}
             </Field>
 
             <div className="grid gap-5 sm:grid-cols-2">
               <Field>
-                <FieldLabel htmlFor="service-category" className={labelClass}>Categoria</FieldLabel>
+                <FieldLabel htmlFor="service-category" className={labelClass}>
+                  Categoria
+                </FieldLabel>
                 <select
                   id="service-category"
                   defaultValue={current?.category ?? "EXTRA"}
                   {...register("category")}
-                  className={`${controlClass} h-11`}
+                  aria-invalid={errors.category ? "true" : "false"}
+                  className={`${controlClass} h-11 ${
+                    errors.category
+                      ? "border-red-500 focus-visible:ring-red-500"
+                      : ""
+                  }`}
                 >
                   <option value="main">Principal</option>
                   <option value="extra">Extra</option>
                 </select>
                 {errors.category && (
-                  <p className="text-xs text-center text-red-600">{errors.category.message}</p>
+                  <p className="text-xs text-center text-red-600">
+                    {errors.category.message}
+                  </p>
                 )}
               </Field>
 
               <Field>
-                <FieldLabel htmlFor="service-price" className={labelClass}>Preço (Kz)</FieldLabel>
+                <FieldLabel htmlFor="service-price" className={labelClass}>
+                  Preço (Kz)
+                </FieldLabel>
                 <Input
                   id="service-price"
                   type="number"
                   min={0}
                   step={500}
                   required
+                  aria-invalid={errors.price ? "true" : "false"}
                   {...register("price", { valueAsNumber: true })}
-                  className={inputClass}
+                  className={`${inputClass} ${
+                    errors.price
+                      ? "border-red-500 focus-visible:ring-red-500"
+                      : ""
+                  }`}
                 />
                 {errors.price && (
-                <p className="text-xs text-center text-red-600">{errors.price.message}</p>
+                  <p className="text-xs text-center text-red-600">
+                    {errors.price.message}
+                  </p>
                 )}
               </Field>
             </div>
 
             <Field>
-              <FieldLabel htmlFor="service-unit" className={labelClass}>Cobrança</FieldLabel>
+              <FieldLabel htmlFor="service-unit" className={labelClass}>
+                Cobrança
+              </FieldLabel>
               <select
                 id="service-unit"
                 defaultValue={current?.category ?? "Selecionar"}
                 {...register("billingType")}
-                className={`${controlClass} h-11`}
+                aria-invalid={errors.billingType ? "true" : "false"}
+                className={`${controlClass} h-11 ${
+                  errors.billingType
+                    ? "border-red-500 focus-visible:ring-red-500"
+                    : ""
+                }`}
               >
                 <option value="per_guest">Por convidado</option>
                 <option value="per_event">Por evento</option>
               </select>
               {errors.billingType && (
-                <p className="text-xs text-center text-red-600">{errors.billingType.message}</p>
+                <p className="text-xs text-center text-red-600">
+                  {errors.billingType.message}
+                </p>
               )}
             </Field>
 
             <Field>
-              <FieldLabel htmlFor="service-description" className={labelClass}>Descrição</FieldLabel>
+              <FieldLabel htmlFor="service-description" className={labelClass}>
+                Descrição
+              </FieldLabel>
               <textarea
                 id="service-description"
                 rows={3}
                 defaultValue={current?.description}
                 {...register("description")}
-                className={`${controlClass} py-2`}
+                aria-invalid={errors.description ? "true" : "false"}
+                className={`${controlClass} py-2 ${
+                  errors.description
+                    ? "border-red-500 focus-visible:ring-red-500"
+                    : ""
+                }`}
               />
               {errors.description && (
-                <p className="text-xs text-center text-red-600">{errors.description.message}</p>
+                <p className="text-xs text-center text-red-600">
+                  {errors.description.message}
+                </p>
               )}
             </Field>
 
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setEditing(null)}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setEditing(null)}
+              >
                 Cancelar
               </Button>
-              <Button type="submit" className="bg-[#8a7226] text-white hover:bg-[#a68f2e]">
+              <Button
+                type="submit"
+                className="bg-[#8a7226] text-white hover:bg-[#a68f2e]"
+              >
                 Guardar serviço
               </Button>
             </DialogFooter>
