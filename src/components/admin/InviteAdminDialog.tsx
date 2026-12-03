@@ -86,13 +86,13 @@ export default function InviteAdminDialog() {
               >
                 <Field>
                   <FieldLabel
-                    htmlFor="invite-email"
+                    htmlFor="email"
                     className="text-xs text-muted-foreground"
                   >
                     E-mail
                   </FieldLabel>
                   <Input
-                    id="invite-email"
+                    id="email"
                     type="email"
                     autoComplete="off"
                     placeholder="nome@exemplo.com"
