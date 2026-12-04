@@ -1,21 +1,146 @@
 // use prisma-8
 
-model User {
-  id        Int                @id @default(autoincrement())
-  email     String             @unique
-  username  String?
-  name      String?
-  posts     Post[]
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+enum Role {
+  customer
+  admin
 }
 
-model Post {
-  id        Int                @id @default(autoincrement())
-  title     String
-  content   String?
-  author    User               @relation(fields: [authorId], references: [id])
-  authorId  Int
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+enum PaymentState {
+  pending
+  paid
+  failed
+  expired
+  refunded
+}
+
+enum Currency {
+  aoa
+}
+
+enum BookingState {
+  underReview
+  awaitingPayment
+  confirmed
+  rejected
+  expired
+  canceled
+}
+
+enum Category {
+  main
+  extra
+}
+
+enum ServiceState {
+  available
+  unavailable
+}
+
+enum BillingType {
+  perEvent
+  perGuest
+  perHour
+}
+
+model users {
+  id                  Int                       @id    @default(autoincrement())
+  name                String
+  email               String                    @unique
+  phone               String                    @unique
+  password            String
+  role                Role                      @default(customer)
+  bookings            bookings[]
+  createdAt           DateTime                  @default(now())
+  updatedAt           DateTime                  @onCreate(now())     @onUpdate(now())
+  passwordResetTokens passwordResetTokens[]
+}
+
+model passwordResetTokens {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user      users     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+}
+
+model payments {
+  id                        Int             @id         @default(autoincrement())
+  bookingId                 Int
+  amount                    Decimal(precision: 12, scale: 2)
+  paymentMethod             String?
+  state                     PaymentState    @default(pending)
+  currency                  Currency        @default(aoa)
+  stripePaymentIntentId     String?         @unique
+  stripeSessionId           String          @unique
+  paymentDate               DateTime?
+  createdAt                 DateTime        @default(now())
+
+  booking                   bookings        @relation(fields: [bookingId], references: [id])
+  @@index([bookingId])
+}
+
+model placeSettings {
+  id                      Int             @id        @default(autoincrement())
+  name                    String
+  email                   String
+  phone                   String
+  address                 String
+  maxCapacity             Int
+  minNoticeHours          Int
+  reviewDeadlineHours     Int
+  paymentDeadlineHours    Int
+  updatedAt               DateTime         @onCreate(now())     @onUpdate(now())
+}
+
+model bookings {
+  id                  Int       @id       @default(autoincrement())
+  customerId          Int
+  eventName           String
+  eventType           String
+  startAt             DateTime
+  endAt               DateTime
+  guests              Int
+  notes               String?
+  services            bookingServices[]
+  state               BookingState        @default(underReview)
+  totalAmount         Decimal(precision: 12, scale: 2)
+  payments            payments[]
+  rejectionReason     String?
+  expiresAt           DateTime?
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime         @onCreate(now())     @onUpdate(now())
+
+  customer   users @relation(fields: [customerId], references: [id])
+  @@index([customerId])
+  @@index([startAt, endAt])
+  @@index([state, expiresAt])
+}
+
+model services {
+  id             Int           @id        @default(autoincrement())
+  name           String        @unique
+  category       Category
+  state          ServiceState  @default(available)
+  price          Decimal(precision: 12, scale: 2)
+  billingType    BillingType
+  description    String
+  bookings       bookingServices[]
+  createdAt      DateTime      @default(now())
+}
+
+model bookingServices {
+  serviceId      Int
+  bookingId      Int
+  quantity       Decimal(precision: 8, scale: 2)  @default(1)
+  unitPrice      Decimal(precision: 12, scale: 2)
+
+  booking        bookings @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  service        services @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+
+  @@id([bookingId, serviceId])
+  @@index([serviceId])
 }
