@@ -9,6 +9,7 @@ import { useForm } from "react-hook-form";
 import { LoginData, LoginSchema } from "@/lib/validations/auth/login";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LoginAction } from "@/lib/auth/actions";
+import { GoogleButton } from "@/components/layout/GoogleButton";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -138,6 +139,7 @@ export default function Login() {
               Entrar
             </button>
           </form>
+          <GoogleButton />
 
           <p className="mt-6 text-center text-xs text-neutral-600">
             Ainda não tem uma conta?{" "}
