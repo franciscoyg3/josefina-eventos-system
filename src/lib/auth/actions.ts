@@ -22,7 +22,7 @@ export async function registerCustomerAction(
 
 export async function LoginAction(data: { email: string; password: string }) {
   try {
-    await signIn("credentials", { ...data, redirectTo: "/" });
+    await signIn("credentials", { ...data, redirectTo: "/customer" });
   } catch (error) {
     if (error instanceof AuthError) {
       return { error: "Email ou palavra-passe incorretos" };
