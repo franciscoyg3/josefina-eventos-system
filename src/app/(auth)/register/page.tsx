@@ -8,6 +8,9 @@ import { Input } from "@/components/ui/input";
 import { useForm } from "react-hook-form";
 import { RegisterSchema, RegisterData } from "@/lib/validations/auth/register";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { registerCustomerAction } from "@/lib/auth/actions";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -19,13 +22,31 @@ const inputClass =
   "h-11 bg-[#fcfafa] focus-visible:border-[#a68f2e] focus-visible:ring-[#a68f2e]/30";
 
 export default function Register() {
-  const { register, handleSubmit, formState: { errors } } = useForm<RegisterData>({
+  const route = useRouter();
+  const { register, handleSubmit, setError, formState: { errors } } = useForm<RegisterData>({
     resolver: zodResolver(RegisterSchema)
   });
 
-  const registerSubmitHandler = (data: RegisterData) => {
-    console.log(data);
-  }
+  const registerSubmitHandler = async (data: RegisterData) => {
+    const result = await registerCustomerAction(data);
+
+    if (result.error) {
+      if (result.error.name) 
+        setError("name", { message: result.error.name[0] });
+      if (result.error.email)
+        setError("email", { message: result.error.email[0] });
+      if (result.error.phone)
+        setError("phone", { message: result.error.phone[0] })
+      if (result.error.password)
+        setError("password", { message: result.error.password[0] });
+      if (result.error.confirmPassword)
+        setError("confirmPassword", { message: result.error.confirmPassword[0] });
+      return;
+    }
+
+    toast.success("Conta criada com sucesso!");
+    route.push("/login");
+  };
 
   return (
     <main className="grid min-h-screen md:grid-cols-2">
