@@ -5,9 +5,9 @@ import { RegisterSchema, RegisterData } from "@/lib/validations/auth/register";
 import type { RegisterResult } from "@/services/auth/register";
 import { createCustomerService } from "@/services/auth/register";
 import { AuthError } from "next-auth";
-import { signIn } from "@/auth";
+import { signIn, signOut } from "@/auth";
 
-export async function registerCustomerAction(
+export async function RegisterCustomerAction(
   formData: RegisterData,
 ): Promise<RegisterResult> {
   const parsed = RegisterSchema.safeParse(formData);
