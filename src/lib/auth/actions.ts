@@ -31,6 +31,10 @@ export async function LoginAction (data: { email: string; password: string }) {
   }
 }
 
+export async function GoogleSignIn () {
+  await signIn("google", { redirectTo: "/customer/profile" });
+}
+
 export async function LogoutAction () {
   await signOut({ redirectTo: "/login" });
 }
