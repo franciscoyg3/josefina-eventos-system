@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { useForm } from "react-hook-form";
 import { RegisterSchema, RegisterData } from "@/lib/validations/auth/register";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { registerCustomerAction } from "@/lib/auth/actions";
+import { RegisterCustomerAction } from "@/lib/auth/actions";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
@@ -28,7 +28,7 @@ export default function Register() {
   });
 
   const registerSubmitHandler = async (data: RegisterData) => {
-    const result = await registerCustomerAction(data);
+    const result = await RegisterCustomerAction(data);
 
     if (result.error) {
       if (result.error.name) 

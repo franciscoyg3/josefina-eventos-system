@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'fca47503f5e1e2f9542dee2d27dc555a725213b5cff0df37b9242395a804de37'>;
+  StorageHashBase<'ecefdd1a8dc089e081b8a3d3c10602bc6c0fcab9cd0788fd04fd239873887475'>;
 export type ExecutionHash =
   ExecutionHashBase<'ef9798bc785f69d248949ceb871ef5c9601b97c34a1bcbfdab9580e0da45baf6'>;
 export type ProfileHash =
@@ -1068,13 +1068,13 @@ type ContractBase = Omit<
                 readonly password: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly phone: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly role: {
@@ -1684,11 +1684,11 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly password: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly phone: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly role: {

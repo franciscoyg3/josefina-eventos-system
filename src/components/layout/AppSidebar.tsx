@@ -21,6 +21,7 @@ import type {
   AppSidebarPropsType,
   LinksType,
 } from "@/types/appSidebarPropsType";
+import { LogoutAction } from "@/lib/auth/actions";
 
 export default function AppSidebar( {
   links,
@@ -92,6 +93,9 @@ export default function AppSidebar( {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
+              onClick={() => {
+                window.confirm("Deseja terminar a sessão?") && LogoutAction() 
+              }}
               tooltip="Terminar sessão"
               className={`${sidebarButtonBase} text-[15px] text-muted-foreground hover:text-red-700`}
             >

@@ -8,6 +8,8 @@ import { Input } from "@/components/ui/input";
 import { useForm } from "react-hook-form";
 import { LoginData, LoginSchema } from "@/lib/validations/auth/login";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { LoginAction } from "@/lib/auth/actions";
+import { GoogleButton } from "@/components/layout/GoogleButton";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -19,12 +21,15 @@ const inputClass =
   "h-11 bg-[#fcfafa] focus-visible:border-[#a68f2e] focus-visible:ring-[#a68f2e]/30";
 
 export default function Login() {
-  const { register, handleSubmit, formState: { errors } } = useForm<LoginData>({
+  const { register, handleSubmit, setError, formState: { errors } } = useForm<LoginData>({
     resolver: zodResolver(LoginSchema),
   });
 
-  const loginSubmitHandler = (data: LoginData) => {
-    console.log(data);
+  const loginSubmitHandler = async (data: LoginData) => {
+    const result = await LoginAction(data);
+    if (result?.error) {
+      setError("password", { message: result.error })
+    }
   }
   
   return (
@@ -134,6 +139,7 @@ export default function Login() {
               Entrar
             </button>
           </form>
+          <GoogleButton />
 
           <p className="mt-6 text-center text-xs text-neutral-600">
             Ainda não tem uma conta?{" "}
