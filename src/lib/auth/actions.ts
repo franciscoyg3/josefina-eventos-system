@@ -1,0 +1,21 @@
+"use server";
+
+import { z } from "zod";
+import { RegisterSchema, RegisterData } from "@/lib/validations/auth/register";
+import type { RegisterResult } from "@/services/auth/register";
+import { createCustomerService } from "@/services/auth/register";
+
+export async function registerCustomerAction(
+  formData: RegisterData,
+): Promise<RegisterResult> {
+  const parsed = RegisterSchema.safeParse(formData);
+  if (!parsed.success) {
+    return { error: z.flattenError(parsed.error).fieldErrors };
+  }
+
+  const { name, email, phone, password } = parsed.data;
+  const result = await createCustomerService({ name, email, phone, password });
+  if (result?.error) return { error: result.error };
+
+  return { success: "Conta criada com sucesso!" };
+}
