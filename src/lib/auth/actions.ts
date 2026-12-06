@@ -20,13 +20,17 @@ export async function RegisterCustomerAction(
   return { success: "Conta criada com sucesso!" };
 }
 
-export async function LoginAction(data: { email: string; password: string }) {
+export async function LoginAction (data: { email: string; password: string }) {
   try {
-    await signIn("credentials", { ...data, redirectTo: "/customer" });
+    await signIn("credentials", { ...data, redirectTo: "/customer/profile" });
   } catch (error) {
     if (error instanceof AuthError) {
       return { error: "Email ou palavra-passe incorretos" };
     }
     throw error;
   }
+}
+
+export async function LogoutAction () {
+  await signOut({ redirectTo: "/login" });
 }
