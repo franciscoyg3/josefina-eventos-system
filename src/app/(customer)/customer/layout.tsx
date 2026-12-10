@@ -16,6 +16,7 @@ import { Cormorant_Garamond } from "next/font/google";
 import { Separator } from "@/components/ui/separator";
 import type { LinksType } from "@/types/appSidebarPropsType";
 import NewBookingButton from "@/components/bookings/NewBookingButton";
+import { Toaster } from "@/components/ui/sonner";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -73,7 +74,10 @@ export default function CustomerLayout ({ children }: { children: React.ReactNod
             </Link>
           </header>
 
-          <div className="flex-1 p-4 md:p-6">{children}</div>
+          <div className="flex-1 p-4 md:p-6">
+            {children}
+            <Toaster richColors />
+          </div>
         </SidebarInset>
       </SidebarProvider>
     );
