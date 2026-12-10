@@ -1,6 +1,6 @@
-"use server";
-
 import "server-only";
+import { z } from "zod";
+import bcrypt from "bcryptjs";
 import { db } from "@/prisma/db";
 import { auth } from "@/auth";
 
