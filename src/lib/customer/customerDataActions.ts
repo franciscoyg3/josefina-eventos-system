@@ -12,7 +12,7 @@ export async function getCustomerDataAction () {
   return getCustomerDataService();
 }
 
-export async function updateCustomerAction (passwords: changePasswordData) {
+export async function updatePasswordAction (passwords: changePasswordData) {
     const parsed = ChangePasswordSchema.safeParse(passwords);
 
     if (!parsed.success) return { errors: z.flattenError(parsed.error).fieldErrors };

@@ -16,7 +16,7 @@ import { Input } from "@/components/ui/input";
 import { useForm } from "react-hook-form";
 import { ChangePasswordSchema, changePasswordData } from "@/lib/validations/customer/profile/changePassword";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { updateCustomerAction } from "@/lib/customer/customerDataActions";
+import { updatePasswordAction } from "@/lib/customer/customerDataActions";
 
 const labelClass = "text-xs text-muted-foreground";
 const inputClass =
@@ -32,7 +32,7 @@ export default function ChangePasswordDialog() {
   });
 
   const changePasswordSubmitHandler = async (data: changePasswordData) => {
-    const result = await updateCustomerAction(data);
+    const result = await updatePasswordAction(data);
     if (result.errors?.password) {
       setError("password", {
         message: result.errors.password[0]        
