@@ -9,7 +9,7 @@ import { useForm } from "react-hook-form";
 import { PersonalData, PersonalDataSchema } from "@/lib/validations/customer/profile/personalData";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
-import { getCustomerDataService } from "@/services/customer/CustomerData";
+import { getCustomerDataAction } from "@/lib/customer/customerDataActions";
 import { Skeleton } from "@/components/ui/skeleton";
 
 type userDataType = {
@@ -51,7 +51,7 @@ export default function Profile() {
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const userData = await getCustomerDataService();
+        const userData = await getCustomerDataAction();
         setUser(userData);
         reset({
           name: userData?.name,
