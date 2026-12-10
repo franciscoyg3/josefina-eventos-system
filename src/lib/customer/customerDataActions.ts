@@ -21,7 +21,7 @@ export async function updatePersonalDataAction (data: PersonalData) {
   const parsed = PersonalDataSchema.safeParse(data);
 
   if (!parsed.success) return { error: z.flattenError(parsed.error).fieldErrors }
-  const result = await updatePersonalDataService(data);
+  const result = await updatePersonalDataService(parsed.data);
   if (result?.error) return { error: result.error };
   
   return { success: "Informações atualizadas com sucesso!" };
