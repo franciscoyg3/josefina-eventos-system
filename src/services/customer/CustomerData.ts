@@ -2,6 +2,9 @@ import "server-only";
 import bcrypt from "bcryptjs";
 import { db } from "@/prisma/db";
 import { auth } from "@/auth";
+import {
+  PersonalData
+} from "@/lib/validations/customer/profile/personalData";
 
 export async function getCustomerDataService () {
     const session = await auth();
@@ -11,6 +14,20 @@ export async function getCustomerDataService () {
         .select("name", "email", "phone")
         .first();
     return user;
+}
+
+export async function updatePersonalDataService(data: PersonalData) {
+    const session = await auth();
+    if (!session?.user.email) return null;
+
+    return await db.orm.public.users
+        .where({ id: Number(session.user.id) })
+        .select("name", "email", "phone")
+        .update({ 
+            name: data.name,
+            email: data.email,
+            phone: data.phone
+        });
 }
 
 export async function updatePasswordService (password: string) {
