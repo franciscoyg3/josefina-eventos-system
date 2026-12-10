@@ -10,11 +10,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { toast } from "sonner";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useForm } from "react-hook-form";
 import { ChangePasswordSchema, changePasswordData } from "@/lib/validations/customer/profile/changePassword";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { updateCustomerAction } from "@/lib/customer/customerDataActions";
 
 const labelClass = "text-xs text-muted-foreground";
 const inputClass =
@@ -25,12 +27,31 @@ export default function ChangePasswordDialog() {
   const openDialog = () => setOpen(true);
   const handleOpenChange = (value: boolean) => setOpen(value);
 
-  const { register, handleSubmit, formState: { errors } } = useForm<changePasswordData>({
+  const { register, handleSubmit, setError, formState: { errors } } = useForm<changePasswordData>({
     resolver: zodResolver(ChangePasswordSchema)
   });
 
-  const changePasswordSubmitHandler = (data: changePasswordData) => {
-    console.log(data);
+  const changePasswordSubmitHandler = async (data: changePasswordData) => {
+    const result = await updateCustomerAction(data);
+    if (result.errors?.password) {
+      setError("password", {
+        message: result.errors.password[0]        
+      });
+    }
+    if (result.errors?.confirmPassword) {
+      setError("confirmPassword", {
+        message: result.errors.confirmPassword[0],
+      });
+    }
+    if (result.error?.password) {
+      setError("password", {
+        message: result.error.password,
+      });
+    }
+
+    if (result.success) {
+      toast.success(result.success);
+    }
   }
 
   return (
@@ -61,26 +82,26 @@ export default function ChangePasswordDialog() {
             className="space-y-5"
           >
             <Field>
-              <FieldLabel htmlFor="Password" className={labelClass}>
+              <FieldLabel htmlFor="password" className={labelClass}>
                 Nova palavra-passe
               </FieldLabel>
               <Input
-                id="Password"
+                id="password"
                 type="password"
                 autoComplete="new-password"
                 minLength={8}
                 required
-                aria-invalid={errors.Password ? "true" : "false"}
-                {...register("Password")}
+                aria-invalid={errors.password ? "true" : "false"}
+                {...register("password")}
                 className={`${inputClass} ${
-                  errors.Password
+                  errors.password
                     ? "border-red-500 focus-visible:ring-red-500"
                     : ""
                 }`}
               />
-              {errors.Password && (
+              {errors.password && (
                 <p className="text-xs text-center text-red-600">
-                  {errors.Password.message}
+                  {errors.password.message}
                 </p>
               )}
             </Field>
