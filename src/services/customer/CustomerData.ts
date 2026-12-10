@@ -13,7 +13,7 @@ export async function getCustomerDataService () {
     return user;
 }
 
-export async function updatePassword (password: string) {
+export async function updatePasswordService (password: string) {
     const session = await auth();
     if (!session?.user.email) return null;
 
