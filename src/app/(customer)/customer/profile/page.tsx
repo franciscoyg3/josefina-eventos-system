@@ -11,6 +11,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { getCustomerDataAction } from "@/lib/customer/customerDataActions";
 import { Skeleton } from "@/components/ui/skeleton";
+import { updatePersonalDataAction } from "@/lib/customer/customerDataActions";
+import { toast } from "sonner";
 
 type userDataType = {
     email: string;
@@ -38,14 +40,33 @@ export default function Profile() {
     register,
     handleSubmit,
     reset,
+    setError,
     formState: { errors, isSubmitting, isDirty },
   } = useForm<PersonalData>({
     resolver: zodResolver(PersonalDataSchema),
     defaultValues: { name: "", email: "", phone: "" },
   });
 
-  const personalDataSubmitHandler = (data: PersonalData) => {
-    console.log(data);
+  const personalDataSubmitHandler = async (data: PersonalData) => {
+    const result = await updatePersonalDataAction(data);
+    if (result.error?.name) {
+      setError("name", { message: result.error.name[0] });
+    }
+    if (result.error?.email) {
+      setError("email", { message: result.error.email[0] });
+    }
+    if (result.error?.phone) {
+      setError("phone", { message: result.error.phone[0] });
+    }
+
+    toast.success(result.success);
+    if (result.data) {
+      reset({
+        name: result.data.name ?? "",
+        email: result.data.email ?? "",
+        phone: result.data.phone ?? "",
+      });
+    }
   }
   
   useEffect(() => {
