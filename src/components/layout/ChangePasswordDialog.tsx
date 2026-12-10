@@ -61,49 +61,26 @@ export default function ChangePasswordDialog() {
             className="space-y-5"
           >
             <Field>
-              <FieldLabel htmlFor="currentPassword" className={labelClass}>
-                Palavra-passe atual
-              </FieldLabel>
-              <Input
-                id="currentPassword"
-                type="password"
-                autoComplete="current-password"
-                minLength={8}
-                required
-                aria-invalid={errors.password ? "true" : "false"}
-                {...register("password")}
-                className={`${inputClass} ${
-                  errors.password ? "border-red-500 focus-visible:ring-red-500" : ""
-                }`}
-              />
-              {errors.password && (
-                <p className="text-xs text-center text-red-600">
-                  {errors.password.message}
-                </p>
-              )}
-            </Field>
-
-            <Field>
-              <FieldLabel htmlFor="newPassword" className={labelClass}>
+              <FieldLabel htmlFor="Password" className={labelClass}>
                 Nova palavra-passe
               </FieldLabel>
               <Input
-                id="newPassword"
+                id="Password"
                 type="password"
                 autoComplete="new-password"
                 minLength={8}
                 required
-                aria-invalid={errors.newPassword ? "true" : "false"}
-                {...register("newPassword")}
+                aria-invalid={errors.Password ? "true" : "false"}
+                {...register("Password")}
                 className={`${inputClass} ${
-                  errors.newPassword
+                  errors.Password
                     ? "border-red-500 focus-visible:ring-red-500"
                     : ""
                 }`}
               />
-              {errors.newPassword && (
+              {errors.Password && (
                 <p className="text-xs text-center text-red-600">
-                  {errors.newPassword.message}
+                  {errors.Password.message}
                 </p>
               )}
             </Field>
