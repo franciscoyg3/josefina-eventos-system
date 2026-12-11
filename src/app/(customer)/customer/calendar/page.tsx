@@ -1,12 +1,11 @@
-"use client";
-
-import { Suspense, useEffect, useState } from "react";
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { CalendarCheck } from "lucide-react";
 import AvailabilityCalendar from "@/components/calendar/AvailabilityCalendar";
 import {
-  getBookedDatesAction,
-  BookedDates,
-} from "@/lib/customer/bookingActions";
+  getBookedDatesService,
+  getTodayKey,
+} from "@/services/customer/customerBookings";
 
 const card = "rounded-xl border bg-card p-6";
 
@@ -14,15 +13,20 @@ function CalendarSkeleton() {
   return <div className="h-128 animate-pulse rounded-xl border bg-card" />;
 }
 
-export default function Calendar() {
-  const [bookingDates, setBookingDates] = useState<BookedDates>([]);
-  useEffect(() => {
-    const fetchBookingDates = async () => {
-      setBookingDates((await getBookedDatesAction()) ?? []);
-    }
-    fetchBookingDates();
-  }, []);
+async function CustomerCalendar() {
+  await connection();
+  const bookedDates = await getBookedDatesService();
 
+  return (
+    <AvailabilityCalendar
+      bookedDates={bookedDates}
+      todayKey={getTodayKey()}
+      mode="customer"
+    />
+  );
+}
+
+export default function Calendar() {
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6">
       <header>
@@ -35,7 +39,7 @@ export default function Calendar() {
       </header>
 
       <Suspense fallback={<CalendarSkeleton />}>
-        <AvailabilityCalendar bookedDates={bookingDates} mode="customer" />
+        <CustomerCalendar />
       </Suspense>
 
       <section className={`${card} flex gap-4`}>
