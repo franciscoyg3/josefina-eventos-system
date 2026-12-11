@@ -14,7 +14,7 @@ export async function getBookedDatesAction () {
   return await getBookedDatesService();
 }
 
-export type BookedDates = NonNullable<Awaited<ReturnType<typeof getBookedDatesAction>>>
+export type BookedDates = NonNullable<Awaited<ReturnType<typeof getBookedDatesAction>>>;
 
 export async function cancelCustomerBookingAction (bookingId: number) {
     const { success } = await cancelCustomerBookingService(bookingId);
