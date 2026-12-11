@@ -14,7 +14,6 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { LogOut } from "lucide-react";
-import { sidebarButtonBase } from "@/lib/sidebarStyles";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import type {
@@ -22,6 +21,9 @@ import type {
   LinksType,
 } from "@/types/appSidebarPropsType";
 import { LogoutAction } from "@/lib/auth/actions";
+
+const sidebarButtonBase =
+  "h-11 gap-3 [&>svg]:size-6! group-data-[collapsible=icon]:size-11! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0! group-data-[collapsible=icon]:[&>span]:hidden";
 
 export default function AppSidebar( {
   links,

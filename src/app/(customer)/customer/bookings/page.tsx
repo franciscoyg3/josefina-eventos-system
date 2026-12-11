@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ClipboardList } from "lucide-react";
 import BookingDetailsDialog from "@/components/bookings/BookingDetailsDialog";
@@ -20,66 +20,15 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   BookingCard,
   formatDate,
-  type Booking,
   type Status,
 } from "@/components/bookings/BookingCard";
 import { cn } from "@/lib/utils";
-
-const initialBookings: Booking[] = [
-  {
-    id: "b1",
-    eventType: "Casamento",
-    date: "2026-12-20",
-    startTime: "15:00",
-    endTime: "23:00",
-    services: ["Catering", "DJ", "Decoração"],
-    total: 850000,
-    status: "pendente",
-    expiresAt: "2026-11-29T09:30:00+01:00",
-  },
-  {
-    id: "b2",
-    eventType: "Aniversário",
-    date: "2027-01-09",
-    startTime: "16:00",
-    endTime: "22:00",
-    services: ["DJ", "Decoração"],
-    total: 320000,
-    status: "em_analise",
-    expiresAt: "2026-11-29T01:00:00+01:00",
-  },
-  {
-    id: "b3",
-    eventType: "Batizado",
-    date: "2026-12-06",
-    startTime: "11:00",
-    endTime: "16:00",
-    services: ["Catering"],
-    total: 410000,
-    status: "aprovada",
-  },
-  {
-    id: "b4",
-    eventType: "Aniversário",
-    date: "2026-12-12",
-    startTime: "18:00",
-    endTime: "23:00",
-    services: ["Piscina"],
-    total: 180000,
-    status: "recusada",
-    rejectionReason: "O espaço estará indisponível nessa data por manutenção.",
-  },
-  {
-    id: "b5",
-    eventType: "Festa de empresa",
-    date: "2026-11-30",
-    startTime: "19:00",
-    endTime: "23:00",
-    services: ["Catering", "DJ"],
-    total: 560000,
-    status: "expirada",
-  },
-];
+import {
+  cancelCustomerBookingAction,
+  getCustomerBookingsAction,
+  type Booking,
+} from "@/lib/customer/bookingActions";
+import { toast } from "sonner";
 
 type Filter = "todas" | "em_analise" | "pendente" | "aprovada" | "encerradas";
 
@@ -92,14 +41,18 @@ const filters: {
   {
     value: "em_analise",
     label: "Em análise",
-    match: (s) => s === "em_analise",
+    match: (s) => s === "underReview",
   },
-  { value: "pendente", label: "Pendentes", match: (s) => s === "pendente" },
-  { value: "aprovada", label: "Aprovadas", match: (s) => s === "aprovada" },
+  {
+    value: "pendente",
+    label: "Pendentes",
+    match: (s) => s === "awaitingPayment",
+  },
+  { value: "aprovada", label: "Aprovadas", match: (s) => s === "confirmed" },
   {
     value: "encerradas",
     label: "Encerradas",
-    match: (s) => s === "recusada" || s === "expirada" || s === "cancelada",
+    match: (s) => s === "rejected" || s === "expired" || s === "canceled",
   },
 ];
 
@@ -121,7 +74,7 @@ function EmptyState({ hasBookings }: { hasBookings: boolean }) {
               </p>
             </div>
             <Link
-              href="/reservations/new"
+              href="/customer/bookings/new"
               className={cn(
                 buttonVariants({ size: "sm" }),
                 "bg-[#8a7226] text-white hover:bg-[#a68f2e]",
@@ -137,29 +90,48 @@ function EmptyState({ hasBookings }: { hasBookings: boolean }) {
 }
 
 export default function Bookings() {
-  const [bookings, setBookings] = useState<Booking[]>(initialBookings);
+  const [bookings, setBookings] = useState<Booking[]>([]);
   const [filter, setFilter] = useState<Filter>("todas");
   const [cancelTarget, setCancelTarget] = useState<Booking | null>(null);
-  const [detailsId, setDetailsId] = useState<string | null>(null);
+  const [detailsId, setDetailsId] = useState<number | null>(null);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
   const detailsBooking = bookings.find((b) => b.id === detailsId) ?? null;
 
   const activeFilter = filters.find((f) => f.value === filter) ?? filters[0];
-  const visible = bookings.filter((b) => activeFilter.match(b.status));
+  const visible = bookings.filter((b) => activeFilter.match(b.state));
 
-  function confirmCancel() {
+  useEffect(() => {
+    const fetchBookings = async () => {
+      try {
+        setBookings((await getCustomerBookingsAction()) ?? []);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchBookings();
+  }, []);
+
+  async function confirmCancel() {
     if (!cancelTarget) return;
+    const { id } = cancelTarget;
+    setCancelTarget(null);
+
+    const result = await cancelCustomerBookingAction(id);
+    if (!result.success) {
+      toast.success(result.message);
+    }
+
     setBookings((current) =>
       current.map((b) =>
         b.id === cancelTarget.id
-          ? { ...b, status: "cancelada", expiresAt: undefined }
+          ? { ...b, state: "canceled" as const, expiresAt: null }
           : b,
       ),
     );
-    setCancelTarget(null);
   }
 
-  function handlePay(bookingId: string) {
+  function handlePay(bookingId: number) {
     void bookingId;
   }
 
@@ -182,15 +154,16 @@ export default function Bookings() {
           {filters.map((f) => (
             <TabsTrigger key={f.value} value={f.value}>
               {f.label}
-              <span className="ml-1.5 text-muted-foreground">
-                {bookings.filter((b) => f.match(b.status)).length}
-              </span>
             </TabsTrigger>
           ))}
         </TabsList>
       </Tabs>
 
-      {visible.length === 0 ? (
+      {loading ? (
+        <p className="text-center text-sm text-muted-foreground">
+          A carregar...
+        </p>
+      ) : visible.length === 0 ? (
         <EmptyState hasBookings={bookings.length > 0} />
       ) : (
         <ul className="space-y-4">
@@ -227,7 +200,7 @@ export default function Bookings() {
             <AlertDialogTitle>Cancelar este pedido?</AlertDialogTitle>
             <AlertDialogDescription>
               {cancelTarget
-                ? `O pedido de ${cancelTarget.eventType} para ${formatDate(cancelTarget.date)} será cancelado e a data ficará livre para outros clientes. Esta ação não pode ser revertida.`
+                ? `O pedido de ${cancelTarget.eventType} para ${formatDate(cancelTarget.startAt)} será cancelado e a data ficará livre para outros clientes. Esta ação não pode ser revertida.`
                 : ""}
             </AlertDialogDescription>
           </AlertDialogHeader>

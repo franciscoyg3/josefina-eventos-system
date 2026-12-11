@@ -5,13 +5,13 @@ import {
   changePasswordData,
 } from "@/lib/validations/customer/profile/changePassword";
 import { z } from "zod";
-import { updatePasswordService } from "@/services/customer/CustomerData";
-import { getCustomerDataService } from "@/services/customer/CustomerData";
+import { updatePasswordService } from "@/services/customer/customerData";
+import { getCustomerDataService } from "@/services/customer/customerData";
 import {
   PersonalData,
   PersonalDataSchema,
 } from "@/lib/validations/customer/profile/personalData";
-import { updatePersonalDataService } from "@/services/customer/CustomerData";
+import { updatePersonalDataService } from "@/services/customer/customerData";
 
 export async function getCustomerDataAction () {
   return getCustomerDataService();
