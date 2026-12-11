@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import type { BookedDates } from "@/lib/customer/bookingActions";
 
 const weekdays = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
 const MIN_NOTICE_DAYS = 2;
@@ -14,6 +15,12 @@ type DayState = "past" | "soon" | "booked" | "free";
 const pad = (n: number) => String(n).padStart(2, "0");
 const toKey = (year: number, month: number, day: number) =>
   `${year}-${pad(month + 1)}-${pad(day)}`;
+
+const addDays = (key: string, days: number) => {
+  const [y, m, d] = key.split("-").map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d + days));
+  return toKey(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+};
 
 const monthFormat = new Intl.DateTimeFormat("pt-PT", {
   month: "long",
@@ -27,26 +34,22 @@ const dayFormat = new Intl.DateTimeFormat("pt-PT", {
 });
 
 type AvailabilityCalendarProps = {
-  bookedDates?: string[];
+  bookedDates?: BookedDates;
+  todayKey: string;
   mode?: "public" | "customer";
+  userRole?: "customer" | "admin" | null;
 };
 
 export default function AvailabilityCalendar({
   bookedDates = NO_DATES,
+  todayKey,
   mode,
+  userRole = null,
 }: AvailabilityCalendarProps) {
-  const [today] = useState(() => {
-    const now = new Date();
-    const min = new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      now.getDate() + MIN_NOTICE_DAYS,
-    );
-    return {
-      key: toKey(now.getFullYear(), now.getMonth(), now.getDate()),
-      minKey: toKey(min.getFullYear(), min.getMonth(), min.getDate()),
-    };
-  });
+  const today = useMemo(
+    () => ({ key: todayKey, minKey: addDays(todayKey, MIN_NOTICE_DAYS) }),
+    [todayKey],
+  );
   const [view, setView] = useState(() => ({
     year: Number(today.key.slice(0, 4)),
     month: Number(today.key.slice(5, 7)) - 1,
@@ -75,6 +78,8 @@ export default function AvailabilityCalendar({
   const monthLabel = monthFormat.format(new Date(year, month, 1));
   const title = monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1);
   const atCurrentMonth = `${year}-${pad(month + 1)}` <= today.key.slice(0, 7);
+  const maxMonth = addDays(todayKey, 365).slice(0, 7);
+  const atMaxMonth = `${year}-${pad(month + 1)}` >= maxMonth;
 
   const goToMonth = (delta: number) => {
     setView(({ year: y, month: m }) => {
@@ -87,10 +92,28 @@ export default function AvailabilityCalendar({
   const selectedState = selected ? getState(selected) : null;
 
   const bookingPath = `/customer/bookings/new?date=${selected}`;
-  const bookingHref =
-    mode === "customer"
-      ? bookingPath
-      : `/login?callbackUrl=${encodeURIComponent(bookingPath)}`;
+  const isCustomer = mode === "customer" || userRole === "customer";
+  const isAdmin = mode !== "customer" && userRole === "admin";
+  const bookingAction = isCustomer
+    ? {
+        description:
+          "Peça a reserva para este dia. Respondemos ao pedido em 24 horas.",
+        label: "Pedir reserva para este dia",
+        href: bookingPath,
+      }
+    : isAdmin
+      ? {
+          description:
+            "Está com sessão de administrador. Aceda ao calendário de administração para gerir os pedidos.",
+          label: "Ir para calendário de admin",
+          href: "/admin/calendar",
+        }
+      : {
+          description:
+            "Inicie sessão para pedir a reserva deste dia. Respondemos ao pedido em 24 horas.",
+          label: "Iniciar sessão e reservar",
+          href: `/login?callbackUrl=${encodeURIComponent(bookingPath)}`,
+        };
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
@@ -113,6 +136,7 @@ export default function AvailabilityCalendar({
               variant="outline"
               size="icon"
               onClick={() => goToMonth(1)}
+              disabled={atMaxMonth}
               aria-label="Mês seguinte"
             >
               <ChevronRight />
@@ -131,13 +155,6 @@ export default function AvailabilityCalendar({
           ))}
 
           {cells.map((day, index) => {
-            const cornerClass =
-              index === cells.length - 7
-                ? "rounded-bl-[inherit]"
-                : index === cells.length - 1
-                  ? "rounded-br-[inherit]"
-                  : "";
-
             if (day === null) {
               return (
                 <div
@@ -176,7 +193,7 @@ export default function AvailabilityCalendar({
                 onClick={() => setSelected(key)}
                 aria-pressed={isSelected}
                 aria-label={`Dia ${day}, ${stateLabel}`}
-                className={`flex min-h-20 flex-col items-start gap-1 p-1.5 text-left transition-colors focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#a68f2e] sm:min-h-24 sm:p-2 ${stateClass} ${cornerClass} ${
+                className={`flex min-h-20 flex-col items-start gap-1 p-1.5 text-left transition-colors focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#a68f2e] sm:min-h-24 sm:p-2 ${stateClass} ${
                   isSelected ? "ring-2 ring-[#a68f2e] ring-inset" : ""
                 }`}
               >
@@ -260,17 +277,13 @@ export default function AvailabilityCalendar({
                   Data livre
                 </p>
                 <p className="mt-2 text-sm text-muted-foreground">
-                  {mode === "customer"
-                    ? "Peça a reserva para este dia. Respondemos ao pedido em 24 horas."
-                    : "Inicie sessão para pedir a reserva deste dia. Respondemos ao pedido em 24 horas."}
+                  {bookingAction.description}
                 </p>
                 <Link
-                  href={bookingHref}
+                  href={bookingAction.href}
                   className="mt-5 inline-flex h-10 w-full items-center justify-center rounded-md bg-[#8a7226] px-4 text-sm font-medium text-white transition-colors hover:bg-[#a68f2e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a68f2e]"
                 >
-                  {mode === "customer"
-                    ? "Pedir reserva para este dia"
-                    : "Iniciar sessão e reservar"}
+                  {bookingAction.label}
                 </Link>
               </>
             )}

@@ -1,11 +1,29 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { CalendarCheck } from "lucide-react";
 import AvailabilityCalendar from "@/components/calendar/AvailabilityCalendar";
+import {
+  getBookedDatesService,
+  getTodayKey,
+} from "@/services/customer/customerBookings";
 
 const card = "rounded-xl border bg-card p-6";
 
 function CalendarSkeleton() {
   return <div className="h-128 animate-pulse rounded-xl border bg-card" />;
+}
+
+async function CustomerCalendar() {
+  await connection();
+  const bookedDates = await getBookedDatesService();
+
+  return (
+    <AvailabilityCalendar
+      bookedDates={bookedDates}
+      todayKey={getTodayKey()}
+      mode="customer"
+    />
+  );
 }
 
 export default function Calendar() {
@@ -21,7 +39,7 @@ export default function Calendar() {
       </header>
 
       <Suspense fallback={<CalendarSkeleton />}>
-        <AvailabilityCalendar mode="customer" />
+        <CustomerCalendar />
       </Suspense>
 
       <section className={`${card} flex gap-4`}>
