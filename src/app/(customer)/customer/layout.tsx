@@ -1,3 +1,5 @@
+import { auth } from "@/auth";
+import { Suspense } from "react";
 import {
   SidebarProvider,
   SidebarTrigger,
@@ -50,6 +52,22 @@ const customerLinks: LinksType[] = [
     icon: <User /> },
 ];
 
+async function CustomerSidebarWithUser () {
+  const session = await auth();
+  const userData = {
+    name: session?.user.name ?? "",
+    email: session?.user.email ?? "",
+  }
+
+  return (
+    <AppSidebar
+      userData={userData}
+      links={customerLinks}
+      action={<NewBookingButton />}
+    />
+  );
+};
+
 export default function CustomerLayout ({ children }: { children: React.ReactNode }) {
     return (
       <SidebarProvider
@@ -61,7 +79,13 @@ export default function CustomerLayout ({ children }: { children: React.ReactNod
           } as React.CSSProperties
         }
       >
-        <AppSidebar links={customerLinks} action={<NewBookingButton />} />
+        <Suspense
+          fallback={
+            <div className="w-[3.75rem] shrink-0 border-r bg-sidebar" />
+          }
+        >
+          <CustomerSidebarWithUser />
+        </Suspense>
         <SidebarInset>
           <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center gap-3 border-b bg-background/80 px-4 backdrop-blur">
             <SidebarTrigger className="-ml-1 text-[#8a7226] hover:bg-[#a68f2e]/10 hover:text-[#8a7226]" />
