@@ -28,6 +28,17 @@ export async function getCustomerBookingsService () {
       .all();
 }
 
+export async function getBookedDatesService () {
+    const session = await auth();
+    if (!session?.user) return null;
+
+    return await db.orm.public.bookings
+      .where((b) => b.state.in(["confirmed", "awaitingPayment"]))
+      .where((b) => b.endAt.gte(new Date()))
+      .select("startAt", "endAt")
+      .all();
+}
+
 export async function cancelCustomerBookingService (bookingId: number) {
     const session = await auth();
     if (!session?.user) return { success: false };
