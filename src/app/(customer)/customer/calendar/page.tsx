@@ -1,6 +1,10 @@
-import { Suspense } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { CalendarCheck } from "lucide-react";
 import AvailabilityCalendar from "@/components/calendar/AvailabilityCalendar";
+import {
+  getBookedDatesAction,
+  BookedDates,
+} from "@/lib/customer/bookingActions";
 
 const card = "rounded-xl border bg-card p-6";
 
@@ -9,6 +13,14 @@ function CalendarSkeleton() {
 }
 
 export default function Calendar() {
+  const [bookingDates, setBookingDates] = useState<BookedDates>([]);
+  useEffect(() => {
+    const fetchBookingDates = async () => {
+      setBookingDates((await getBookedDatesAction()) ?? []);
+    }
+    fetchBookingDates();
+  }, []);
+
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6">
       <header>
@@ -21,7 +33,7 @@ export default function Calendar() {
       </header>
 
       <Suspense fallback={<CalendarSkeleton />}>
-        <AvailabilityCalendar mode="customer" />
+        <AvailabilityCalendar bookedDates={bookingDates} mode="customer" />
       </Suspense>
 
       <section className={`${card} flex gap-4`}>
