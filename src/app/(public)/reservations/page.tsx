@@ -1,6 +1,24 @@
 import AvailabilityCalendar from "@/components/calendar/AvailabilityCalendar";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import Hero from "@/components/layout/Hero";
+import {
+  getPublicBookedDatesService,
+  getTodayKey,
+} from "@/services/customer/customerBookings";
+
+async function PublicCalendar() {
+  await connection();
+  const bookedDates = await getPublicBookedDatesService();
+
+  return (
+    <AvailabilityCalendar
+      bookedDates={bookedDates}
+      todayKey={getTodayKey()}
+      mode="public"
+    />
+  );
+}
 
 export default function Reservations() {
   return (
@@ -16,7 +34,7 @@ export default function Reservations() {
             <div className="h-96 w-full animate-pulse rounded-lg border" />
           }
         >
-          <AvailabilityCalendar mode="public" />
+          <PublicCalendar />
         </Suspense>
       </div>
     </main>
