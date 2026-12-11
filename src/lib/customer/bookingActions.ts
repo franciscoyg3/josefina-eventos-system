@@ -14,8 +14,6 @@ export async function getBookedDatesAction () {
   return await getBookedDatesService();
 }
 
-export type BookedDates = string[];
-
 export async function cancelCustomerBookingAction (bookingId: number) {
     const { success } = await cancelCustomerBookingService(bookingId);
 
