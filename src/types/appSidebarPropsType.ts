@@ -8,6 +8,7 @@ export type LinksType = {
 };
 
 export type AppSidebarPropsType = {
+  userData: { name: string, email: string };
   links: LinksType[];
   action?: ReactNode;
 };
