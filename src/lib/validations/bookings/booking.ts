@@ -15,7 +15,17 @@ export const toISO = (d: Date) =>
     `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 export const toLabel = (v: string) => v.split("-").reverse().join("/"); // dd/MM/aaaa
 
-export const EVENT_TYPES = ["tipo1", "tipo2"] as const;
+export const EVENT_TYPES = [
+    "Casamento",
+    "Aniversário",
+    "Batizado",
+    "Noivado",
+    "Festa privada",
+    "Evento corporativo",
+    "Formatura",
+    "Chá de bebé",
+    "Outro",
+] as const;
 
 export const TIME_SLOTS = Array.from({ length: 48 }, (_, i) => {
     const h = String(Math.floor(i / 2)).padStart(2, "0");
@@ -84,11 +94,7 @@ export const BookingSchema = z
 
         serviceIds: z
             .array(z.string())
-            .min(1, "Escolha pelo menos um serviço")
-            .refine(
-                (ids) => ids.includes(MAIN_SERVICE_ID),
-                "O aluguer do espaço é obrigatório"
-            ),
+            .min(1, "Escolha pelo menos um serviço"),
 
         notes: z
             .string()
@@ -96,5 +102,9 @@ export const BookingSchema = z
             .max(MAX_NOTES, "Use no máximo 500 caracteres")
             .optional(),
     })
+    .refine((d) => d.startTime !== d.endTime, {
+        message: "A hora de fim deve ser diferente da hora de início",
+        path: ["endTime"],
+    });
 
 export type BookingData = z.infer<typeof BookingSchema>;
