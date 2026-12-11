@@ -1,6 +1,137 @@
 import "server-only";
 import { db } from "@/prisma/db";
 import { auth } from "@/auth";
+import { getDurationHours } from "@/lib/bookings/pricing";
+import {
+  getMinEventDate,
+  type BookingData,
+} from "@/lib/validations/bookings/booking";
+import type { ServiceType, ServiceUnit } from "@/types/serviceType";
+
+const BILLING_TO_UNIT: Record<"perEvent" | "perGuest" | "perHour", ServiceUnit> = {
+  perEvent: "event",
+  perGuest: "guest",
+  perHour: "hour",
+};
+
+const normalizeServiceSlug = (value: string) =>
+  value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+/** Returns available services from the database mapped for the booking form. */
+export async function getAvailableServicesService(): Promise<ServiceType[]> {
+  const rows = await db.orm.public.services
+    .where({ state: "available" })
+    .all();
+
+  return rows.map((s) => ({
+    id: String(s.id),
+    name: s.name,
+    description: s.description,
+    price: Number(s.price),
+    unit: BILLING_TO_UNIT[s.billingType],
+    isMain: s.category === "main",
+  }));
+}
+
+/** Creates a new customer booking and its selected service items in a transaction. */
+export async function createNewBookingService(
+  data: BookingData,
+): Promise<{ success: true; bookingId: number } | { error: string }> {
+  const session = await auth();
+  if (!session?.user) {
+    return { error: "Sessão expirada. Inicie sessão novamente." };
+  }
+
+  const minDate = getMinEventDate();
+  if (data.eventDate < minDate) {
+    return { error: "A data precisa de pelo menos 48 horas de antecedência." };
+  }
+
+  const durationHours = getDurationHours(data.startTime, data.endTime);
+  if (durationHours <= 0) {
+    return { error: "Indique um horário válido para o evento." };
+  }
+
+  const startAt = new Date(`${data.eventDate}T${data.startTime}:00+01:00`);
+  const endAt = new Date(startAt.getTime() + durationHours * 60 * 60 * 1000);
+
+  const bookedDates = await getPublicBookedDatesService();
+  const requestedDays = expandToDayKeys(startAt, endAt);
+  if (requestedDays.some((day) => bookedDates.includes(day))) {
+    return { error: "A data selecionada já está reservada. Escolha outro dia." };
+  }
+
+  const availableServices = await db.orm.public.services
+    .where({ state: "available" })
+    .all();
+
+  const selectedSet = new Set(data.serviceIds);
+  const matchedServices = availableServices.filter(
+    (s) =>
+      selectedSet.has(String(s.id)) ||
+      selectedSet.has(normalizeServiceSlug(s.name)),
+  );
+
+  if (
+    matchedServices.length === 0 ||
+    !matchedServices.some((s) => s.category === "main")
+  ) {
+    return {
+      error: "Os serviços selecionados não estão disponíveis no sistema.",
+    };
+  }
+
+  const guests = Number(data.guests);
+  const serviceLines = matchedServices.map((s) => {
+    const unitPrice = Number(s.price);
+    const quantity =
+      s.billingType === "perGuest"
+        ? guests
+        : s.billingType === "perHour"
+          ? durationHours
+          : 1;
+    return {
+      serviceId: s.id,
+      quantity,
+      unitPrice,
+      lineTotal: unitPrice * quantity,
+    };
+  });
+
+  const totalAmount = serviceLines.reduce((sum, l) => sum + l.lineTotal, 0);
+
+  const booking = await db.transaction(async (tx) => {
+    const created = await tx.orm.public.bookings.create({
+      customerId: Number(session.user.id),
+      eventName: data.eventName,
+      eventType: data.eventType,
+      startAt,
+      endAt,
+      guests,
+      notes: data.notes?.trim() || null,
+      state: "underReview",
+      totalAmount: totalAmount.toFixed(2),
+    });
+
+    for (const line of serviceLines) {
+      await tx.orm.public.bookingServices.create({
+        bookingId: created.id,
+        serviceId: line.serviceId,
+        quantity: line.quantity.toFixed(2),
+        unitPrice: line.unitPrice.toFixed(2),
+      });
+    }
+
+    return created;
+  });
+
+  return { success: true, bookingId: booking.id };
+}
 
 export async function getCustomerBookingsService () {
     const session = await auth();
