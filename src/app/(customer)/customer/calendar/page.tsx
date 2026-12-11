@@ -1,3 +1,5 @@
+"use client";
+
 import { Suspense, useEffect, useState } from "react";
 import { CalendarCheck } from "lucide-react";
 import AvailabilityCalendar from "@/components/calendar/AvailabilityCalendar";
