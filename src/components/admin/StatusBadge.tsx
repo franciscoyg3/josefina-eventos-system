@@ -49,6 +49,14 @@ const paymentStyles: Record<PaymentStatus, { label: string; badge: string }> = {
     badge: "bg-sky-500/15 text-sky-800 dark:text-sky-300",
   },
   EXPIRED: { label: "Expirado", badge: "bg-muted text-muted-foreground" },
+  FAILED: {
+    label: "Falhado",
+    badge: "bg-red-500/15 text-red-800 dark:text-red-300",
+  },
+  REFUNDED: {
+    label: "Reembolsado",
+    badge: "bg-amber-500/15 text-amber-800 dark:text-amber-300",
+  },
 };
 
 export function BookingStatusBadge({ status }: { status: BookingStatus }) {

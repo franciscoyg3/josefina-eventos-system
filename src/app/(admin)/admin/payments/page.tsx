@@ -1,27 +1,42 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { BadgeCheck, Clock, XCircle } from "lucide-react";
 import PageHeader from "@/components/admin/PageHeader";
 import StatCard from "@/components/admin/StatCard";
 import { PaymentStatusBadge } from "@/components/admin/StatusBadge";
+import { getAdminPaymentsAction } from "@/lib/admin/adminActions";
 import { formatDateTime, formatKwanza } from "@/lib/admin/format";
-import { payments } from "@/lib/admin/mockData";
+import type { PaymentStatus } from "@/types/adminTypes";
 
-export default function PaymentsPage() {
-  const sum = (status: "PAID" | "PENDING" | "EXPIRED") =>
+function PaymentsSkeleton() {
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-4 sm:grid-cols-3">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <div
+            key={i}
+            className="h-32 animate-pulse rounded-xl border bg-card"
+          />
+        ))}
+      </div>
+      <div className="h-80 animate-pulse rounded-xl border bg-card" />
+    </div>
+  );
+}
+
+async function PaymentsContent() {
+  await connection();
+  const payments = await getAdminPaymentsAction();
+
+  const sum = (status: PaymentStatus) =>
     payments
       .filter((p) => p.status === status)
       .reduce((total, p) => total + p.amount, 0);
-  const count = (status: "PAID" | "PENDING" | "EXPIRED") =>
+  const count = (status: PaymentStatus) =>
     payments.filter((p) => p.status === status).length;
 
-  const sorted = [...payments].sort((a, b) => b.date.localeCompare(a.date));
-
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6">
-      <PageHeader
-        title="Pagamentos"
-        description="Acompanhe os pagamentos das reservas. A confirmação chega automaticamente do fornecedor."
-      />
-
+    <>
       <section aria-label="Resumo" className="grid gap-4 sm:grid-cols-3">
         <StatCard
           label="Recebido"
@@ -71,7 +86,7 @@ export default function PaymentsPage() {
             </tr>
           </thead>
           <tbody className="divide-y">
-            {sorted.length === 0 && (
+            {payments.length === 0 && (
               <tr>
                 <td
                   colSpan={7}
@@ -82,7 +97,7 @@ export default function PaymentsPage() {
               </tr>
             )}
 
-            {sorted.map((payment) => (
+            {payments.map((payment) => (
               <tr key={payment.id}>
                 <td className="px-4 py-3 font-medium">{payment.reference}</td>
                 <td className="px-4 py-3">{payment.bookingCode}</td>
@@ -102,6 +117,20 @@ export default function PaymentsPage() {
           </tbody>
         </table>
       </div>
+    </>
+  );
+}
+
+export default function PaymentsPage() {
+  return (
+    <div className="mx-auto w-full max-w-6xl space-y-6">
+      <PageHeader
+        title="Pagamentos"
+        description="Acompanhe os pagamentos das reservas. A confirmação chega automaticamente do fornecedor."
+      />
+      <Suspense fallback={<PaymentsSkeleton />}>
+        <PaymentsContent />
+      </Suspense>
     </div>
   );
 }

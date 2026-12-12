@@ -6,7 +6,12 @@ export type BookingStatus =
   | "EXPIRED"
   | "CANCELLED";
 
-export type PaymentStatus = "PAID" | "PENDING" | "EXPIRED";
+export type PaymentStatus =
+  | "PAID"
+  | "PENDING"
+  | "EXPIRED"
+  | "FAILED"
+  | "REFUNDED";
 
 export type AdminBooking = {
   id: string;
