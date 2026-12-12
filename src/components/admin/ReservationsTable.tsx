@@ -1,6 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -11,6 +13,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { BookingStatusBadge } from "@/components/admin/StatusBadge";
+import {
+  acceptAdminBookingAction,
+  rejectAdminBookingAction,
+} from "@/lib/admin/adminActions";
 import { formatDate, formatDateTime, formatKwanza } from "@/lib/admin/format";
 import type { AdminBooking, BookingStatus } from "@/types/adminTypes";
 import { useForm } from "react-hook-form";
@@ -51,18 +57,25 @@ export default function ReservationsTable({
 }: {
   initialBookings: AdminBooking[];
 }) {
+  const router = useRouter();
   const [bookings, setBookings] = useState(initialBookings);
   const [filter, setFilter] = useState<Filter>("ALL");
   const [rejecting, setRejecting] = useState<AdminBooking | null>(null);
+  const [pendingId, setPendingId] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
     reset,
-    formState: { errors },
+    setError,
+    formState: { errors, isSubmitting },
   } = useForm<RejectionData>({
     resolver: zodResolver(rejectionSchema),
     defaultValues: { rejectionReason: "" },
   });
+
+  useEffect(() => {
+    setBookings(initialBookings);
+  }, [initialBookings]);
 
   const counts = useMemo(() => {
     const result: Record<string, number> = { ALL: bookings.length };
@@ -75,20 +88,32 @@ export default function ReservationsTable({
   const visible =
     filter === "ALL" ? bookings : bookings.filter((b) => b.status === filter);
 
-  const accept = (id: string) => {
-    // call server action to acceptReservation(id) (with requireRole("ADMIN")):
-    setBookings((current) =>
-      current.map(
-        (b): AdminBooking =>
-          b.id === id
-            ? {
-                ...b,
-                status: "AWAITING_PAYMENT",
-                deadline: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
-              }
-            : b,
-      ),
-    );
+  const accept = async (id: string) => {
+    setPendingId(id);
+    const result = await acceptAdminBookingAction(Number(id));
+    setPendingId(null);
+
+    if ("error" in result && result.error) {
+      toast.error(result.error);
+      return;
+    }
+
+    if ("deadline" in result && result.deadline) {
+      setBookings((current) =>
+        current.map(
+          (b): AdminBooking =>
+            b.id === id
+              ? {
+                  ...b,
+                  status: "AWAITING_PAYMENT",
+                  deadline: result.deadline,
+                }
+              : b,
+        ),
+      );
+      toast.success(result.success);
+      router.refresh();
+    }
   };
 
   const closeReject = () => {
@@ -96,12 +121,24 @@ export default function ReservationsTable({
     reset();
   };
 
-  const confirmReject = ({ rejectionReason }: RejectionData) => {
+  const confirmReject = async (data: RejectionData) => {
     if (!rejecting) return;
     const id = rejecting.id;
 
-    // call server action to reject and
-    // send rejection reason by email
+    const result = await rejectAdminBookingAction(Number(id), data);
+
+    if ("fieldErrors" in result && result.fieldErrors?.rejectionReason?.[0]) {
+      setError("rejectionReason", {
+        message: result.fieldErrors.rejectionReason[0],
+      });
+      return;
+    }
+
+    if ("error" in result && result.error) {
+      toast.error(result.error);
+      return;
+    }
+
     setBookings((current) =>
       current.map((b): AdminBooking =>
         b.id === id
@@ -109,12 +146,14 @@ export default function ReservationsTable({
               ...b,
               status: "REJECTED",
               deadline: undefined,
-              rejectionReason: rejectionReason,
+              rejectionReason: data.rejectionReason,
             }
           : b,
       ),
     );
+    toast.success(result.success);
     closeReject();
+    router.refresh();
   };
 
   return (
@@ -218,15 +257,17 @@ export default function ReservationsTable({
                       <Button
                         type="button"
                         size="sm"
+                        disabled={pendingId === booking.id}
                         className="bg-[#8a7226] text-white hover:bg-[#a68f2e]"
                         onClick={() => accept(booking.id)}
                       >
-                        Aceitar pedido
+                        {pendingId === booking.id ? "A aceitar..." : "Aceitar pedido"}
                       </Button>
                       <Button
                         type="button"
                         size="sm"
                         variant="outline"
+                        disabled={pendingId === booking.id}
                         onClick={() => setRejecting(booking)}
                       >
                         Recusar
@@ -286,14 +327,20 @@ export default function ReservationsTable({
             </div>
 
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={closeReject}>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={isSubmitting}
+                onClick={closeReject}
+              >
                 Cancelar
               </Button>
               <Button
                 type="submit"
+                disabled={isSubmitting}
                 className="bg-[#8a7226] text-white hover:bg-[#a68f2e]"
               >
-                Recusar pedido
+                {isSubmitting ? "A recusar..." : "Recusar pedido"}
               </Button>
             </DialogFooter>
           </form>
