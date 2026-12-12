@@ -29,6 +29,8 @@ export function getDurationHours(start: string, end: string): number {
     return diff / 60;
 }
 
+
+// remember to get maxGuests number from zustand <- db
 export function getGuestCount(guests: string): number {
     if (!/^\d+$/.test(guests)) return 0;
     const n = Number(guests);
