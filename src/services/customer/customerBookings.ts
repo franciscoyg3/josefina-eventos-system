@@ -22,6 +22,34 @@ const normalizeServiceSlug = (value: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
+export type PlaceBookingRules = {
+  maxCapacity: number;
+  minNoticeHours: number;
+  reviewDeadlineHours: number;
+  paymentDeadlineHours: number;
+};
+
+const DEFAULT_BOOKING_RULES: PlaceBookingRules = {
+  maxCapacity: 200,
+  minNoticeHours: 48,
+  reviewDeadlineHours: 24,
+  paymentDeadlineHours: 24,
+};
+
+/** Loads booking rules from placeSettings with defaults if not yet configured. */
+export async function getPlaceBookingRulesService(): Promise<PlaceBookingRules> {
+  const row = await db.orm.public.placeSettings
+    .select(
+      "maxCapacity",
+      "minNoticeHours",
+      "reviewDeadlineHours",
+      "paymentDeadlineHours",
+    )
+    .first();
+
+  return row ?? DEFAULT_BOOKING_RULES;
+}
+
 /** Returns available services from the database mapped for the booking form. */
 export async function getAvailableServicesService(): Promise<ServiceType[]> {
   const rows = await db.orm.public.services
@@ -47,9 +75,19 @@ export async function createNewBookingService(
     return { error: "Sessão expirada. Inicie sessão novamente." };
   }
 
-  const minDate = getMinEventDate();
+  const rules = await getPlaceBookingRulesService();
+  const minDate = getMinEventDate(new Date(), rules.minNoticeHours);
   if (data.eventDate < minDate) {
-    return { error: "A data precisa de pelo menos 48 horas de antecedência." };
+    return {
+      error: `A data precisa de pelo menos ${rules.minNoticeHours} horas de antecedência.`,
+    };
+  }
+
+  const guests = Number(data.guests);
+  if (!Number.isInteger(guests) || guests < 1 || guests > rules.maxCapacity) {
+    return {
+      error: `O salão comporta entre 1 e ${rules.maxCapacity} convidados.`,
+    };
   }
 
   const durationHours = getDurationHours(data.startTime, data.endTime);
@@ -86,7 +124,6 @@ export async function createNewBookingService(
     };
   }
 
-  const guests = Number(data.guests);
   const serviceLines = matchedServices.map((s) => {
     const unitPrice = Number(s.price);
     const quantity =
@@ -105,6 +142,10 @@ export async function createNewBookingService(
 
   const totalAmount = serviceLines.reduce((sum, l) => sum + l.lineTotal, 0);
 
+  const expiresAt = new Date(
+    Date.now() + rules.reviewDeadlineHours * 60 * 60 * 1000,
+  );
+
   const booking = await db.transaction(async (tx) => {
     const created = await tx.orm.public.bookings.create({
       customerId: Number(session.user.id),
@@ -115,6 +156,7 @@ export async function createNewBookingService(
       guests,
       notes: data.notes?.trim() || null,
       state: "underReview",
+      expiresAt,
       totalAmount: totalAmount.toFixed(2),
     });
 
