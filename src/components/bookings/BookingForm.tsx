@@ -10,7 +10,7 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
     BookingData,
-    BookingSchema,
+    createBookingSchema,
     EVENT_TYPES,
     MAIN_SERVICE_ID,
     TIME_SLOTS,
@@ -92,6 +92,8 @@ const formatPrice = (value: number) =>
 type BookingFormProps = {
     initialDate?: string;
     minDate: string;
+    minNoticeHours?: number;
+    maxCapacity?: number;
     bookedDates?: string[];
     services?: ServiceType[];
 };
@@ -99,6 +101,8 @@ type BookingFormProps = {
 export default function BookingForm({
     initialDate = "",
     minDate,
+    minNoticeHours = 48,
+    maxCapacity = 200,
     bookedDates = [],
     services: dbServices,
 }: BookingFormProps) {
@@ -110,6 +114,10 @@ export default function BookingForm({
     }, [services]);
     const bookedSet = useMemo(() => new Set(bookedDates), [bookedDates]);
     const minDateObj = useMemo(() => toDate(minDate)!, [minDate]);
+    const bookingSchema = useMemo(
+        () => createBookingSchema({ minDate, minNoticeHours, maxCapacity }),
+        [minDate, minNoticeHours, maxCapacity]
+    );
 
     const {
         register,
@@ -119,7 +127,7 @@ export default function BookingForm({
         setError,
         formState: { errors, isSubmitting },
     } = useForm<BookingData>({
-        resolver: zodResolver(BookingSchema),
+        resolver: zodResolver(bookingSchema),
         defaultValues: {
             eventName: "",
             eventDate: initialDate,
