@@ -1,10 +1,35 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import {
+  BookingSchema,
+  type BookingData,
+} from "@/lib/validations/bookings/booking";
 import {
   cancelCustomerBookingService,
   getCustomerBookingsService,
   getBookedDatesService,
+  createNewBookingService,
 } from "@/services/customer/customerBookings";
+
+export async function createNewBookingAction(data: BookingData) {
+  const parsed = BookingSchema.safeParse(data);
+  if (!parsed.success) {
+    return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
+  }
+
+  const result = await createNewBookingService(parsed.data);
+  if ("error" in result) {
+    return { error: result.error };
+  }
+
+  revalidatePath("/customer/bookings");
+  revalidatePath("/customer/calendar");
+  revalidatePath("/reservations");
+
+  return { success: "Pedido de reserva enviado com sucesso!" };
+}
 
 export async function getCustomerBookingsAction () {
   return await getCustomerBookingsService();

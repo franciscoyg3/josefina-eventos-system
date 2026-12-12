@@ -26,11 +26,20 @@ const sidebarButtonBase =
   "h-11 gap-3 [&>svg]:size-6! group-data-[collapsible=icon]:size-11! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0! group-data-[collapsible=icon]:[&>span]:hidden";
 
 export default function AppSidebar( {
+  userData,
   links,
   action
 }: AppSidebarPropsType ) {
   const pathname = usePathname();
   const { setOpenMobile } = useSidebar();
+
+  const getInitials = (name: string) =>
+    name
+      .split(" ")
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase())
+      .join("");
 
   const isActive = (link: LinksType) =>
     link.exact
@@ -82,12 +91,12 @@ export default function AppSidebar( {
       <SidebarFooter className="border-t border-sidebar-border">
         <div className="flex items-center gap-3 px-2 py-2 group-data-[collapsible=icon]:hidden">
           <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#a68f2e]/15 text-sm font-medium text-[#8a7226]">
-            CF
+            {getInitials(userData.name)}
           </div>
           <div className="min-w-0">
-            <p className="truncate text-sm font-medium">Nome do usuário</p>
+            <p className="truncate text-sm font-medium">{userData.name}</p>
             <p className="truncate text-xs text-muted-foreground">
-              usuario@email.com
+              {userData.email}
             </p>
           </div>
         </div>

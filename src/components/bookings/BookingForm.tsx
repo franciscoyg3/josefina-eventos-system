@@ -1,5 +1,9 @@
 "use client";
 
+import { useMemo } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { createNewBookingAction } from "@/lib/customer/bookingActions";
 import { calculateSummary } from "@/lib/bookings/pricing";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
@@ -10,7 +14,6 @@ import {
     EVENT_TYPES,
     MAIN_SERVICE_ID,
     TIME_SLOTS,
-    getMinEventDate,
     toDate,
     toISO,
     toLabel,
@@ -30,7 +33,7 @@ const inputClass = "h-11 focus-visible:border-[#a68f2e] focus-visible:ring-[#a68
 const controlClass =
     "w-full rounded-md border bg-background px-3 text-sm focus-visible:border-[#a68f2e] focus-visible:ring-[3px] focus-visible:ring-[#a68f2e]/30";
 
-const services: ServiceType[] = [
+const fallbackServices: ServiceType[] = [
     {
         id: MAIN_SERVICE_ID,
         name: "Aluguer do espaço",
@@ -86,17 +89,45 @@ const formatPrice = (value: number) =>
         maximumFractionDigits: 0,
     }).format(value);
 
-export default function BookingForm() {
-    const { register, handleSubmit, control, watch, formState: { errors } } = useForm<BookingData>({
+type BookingFormProps = {
+    initialDate?: string;
+    minDate: string;
+    bookedDates?: string[];
+    services?: ServiceType[];
+};
+
+export default function BookingForm({
+    initialDate = "",
+    minDate,
+    bookedDates = [],
+    services: dbServices,
+}: BookingFormProps) {
+    const router = useRouter();
+    const services = dbServices && dbServices.length > 0 ? dbServices : fallbackServices;
+    const defaultServiceIds = useMemo(() => {
+        const mainIds = services.filter((s) => s.isMain).map((s) => s.id);
+        return mainIds.length > 0 ? mainIds : [MAIN_SERVICE_ID];
+    }, [services]);
+    const bookedSet = useMemo(() => new Set(bookedDates), [bookedDates]);
+    const minDateObj = useMemo(() => toDate(minDate)!, [minDate]);
+
+    const {
+        register,
+        handleSubmit,
+        control,
+        watch,
+        setError,
+        formState: { errors, isSubmitting },
+    } = useForm<BookingData>({
         resolver: zodResolver(BookingSchema),
         defaultValues: {
             eventName: "",
-            eventDate: "",
+            eventDate: initialDate,
             eventType: "",
             startTime: "",
             endTime: "",
             guests: "",
-            serviceIds: [MAIN_SERVICE_ID],
+            serviceIds: defaultServiceIds,
             notes: "",
         },
     });
@@ -114,9 +145,29 @@ export default function BookingForm() {
         formatPrice
     );
 
-    const bookingSubmitHandler = (data: BookingData) => {
-        console.log(data);
-    }
+    const bookingSubmitHandler = async (data: BookingData) => {
+        const result = await createNewBookingAction(data);
+
+        if ("fieldErrors" in result && result.fieldErrors) {
+            for (const [field, messages] of Object.entries(result.fieldErrors)) {
+                if (messages?.[0]) {
+                    setError(field as keyof BookingData, { message: messages[0] });
+                }
+            }
+            return;
+        }
+
+        if ("error" in result && result.error) {
+            toast.error(result.error);
+            return;
+        }
+
+        if ("success" in result && result.success) {
+            toast.success(result.success);
+            router.push("/customer/bookings");
+            router.refresh();
+        }
+    };
 
     return (
       <form
@@ -156,8 +207,7 @@ export default function BookingForm() {
                 </FieldLabel>
                 <Controller
                   control={control}
-                  {...register("eventDate")}
-                  aria-invalid={errors.eventDate ? "tru" : "false"}
+                  name="eventDate"
                   render={({ field }) => (
                     <Popover>
                       <PopoverTrigger
@@ -182,9 +232,10 @@ export default function BookingForm() {
                         <Calendar
                           mode="single"
                           locale={pt}
+                          defaultMonth={toDate(field.value || minDate)}
                           selected={toDate(field.value)}
                           onSelect={(d) => field.onChange(d ? toISO(d) : "")}
-                          disabled={{ before: toDate(getMinEventDate())! }}
+                          disabled={(d) => d < minDateObj || bookedSet.has(toISO(d))}
                         />
                       </PopoverContent>
                     </Popover>
@@ -457,9 +508,10 @@ export default function BookingForm() {
 
           <Button
             type="submit"
+            disabled={isSubmitting}
             className="mt-5 h-11 w-full bg-[#8a7226] text-white hover:bg-[#a68f2e]"
           >
-            Enviar pedido de reserva
+            {isSubmitting ? "A enviar pedido..." : "Enviar pedido de reserva"}
           </Button>
         </aside>
       </form>
