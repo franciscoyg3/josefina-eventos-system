@@ -1,43 +1,65 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { useForm } from "react-hook-form";
+import { updateAdminSettingsAction } from "@/lib/admin/adminActions";
 import {
   PlaceInfoSchema,
   type PlaceInfoData,
 } from "@/lib/validations/admin/settings/placeInfo";
-import { zodResolver } from "@hookform/resolvers/zod";
 
 const card = "rounded-xl border bg-card p-6";
 const labelClass = "text-xs text-muted-foreground";
-const inputClass = "h-11 focus-visible:border-[#a68f2e] focus-visible:ring-[#a68f2e]/30";
+const inputClass =
+  "h-11 focus-visible:border-[#a68f2e] focus-visible:ring-[#a68f2e]/30";
 
-export default function SettingsForm() {
+export default function SettingsForm({
+  initialSettings,
+}: {
+  initialSettings: PlaceInfoData;
+}) {
+  const router = useRouter();
   const [saved, setSaved] = useState(false);
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    reset,
+    setError,
+    formState: { errors, isSubmitting },
   } = useForm<PlaceInfoData>({
     resolver: zodResolver(PlaceInfoSchema),
-    defaultValues: {
-      name: "Josefina Eventos",
-      maxCapacity: 200,
-      email: "josefina_eventos@gmail.com",
-      phone: "937 006 425",
-      address: "Rua da Dona Chepa, Benfica, Luanda",
-      minNoticeHours: 48,
-      reviewDeadlineHours: 24,
-      paymentDeadlineHours: 24,
-    },
+    defaultValues: initialSettings,
   });
 
-  const settingsSubmitHandler = (data: PlaceInfoData) => {
-    setSaved(true);
-    console.log(data);
+  const settingsSubmitHandler = async (data: PlaceInfoData) => {
+    const result = await updateAdminSettingsAction(data);
+
+    if ("fieldErrors" in result && result.fieldErrors) {
+      for (const [field, messages] of Object.entries(result.fieldErrors)) {
+        if (messages?.[0]) {
+          setError(field as keyof PlaceInfoData, { message: messages[0] });
+        }
+      }
+      return;
+    }
+
+    if ("error" in result && result.error) {
+      toast.error(result.error);
+      return;
+    }
+
+    if ("settings" in result && result.settings) {
+      reset(result.settings);
+      setSaved(true);
+      toast.success(result.success);
+      router.refresh();
+    }
   };
 
   return (
@@ -67,7 +89,7 @@ export default function SettingsForm() {
               {...register("name")}
             />
             {errors.name && (
-              <p className="text-xs text-center text-red-600">
+              <p className="text-center text-xs text-red-600">
                 {errors.name.message}
               </p>
             )}
@@ -88,7 +110,7 @@ export default function SettingsForm() {
               {...register("maxCapacity", { valueAsNumber: true })}
             />
             {errors.maxCapacity && (
-              <p className="text-xs text-center text-red-600">
+              <p className="text-center text-xs text-red-600">
                 {errors.maxCapacity.message}
               </p>
             )}
@@ -107,7 +129,7 @@ export default function SettingsForm() {
               {...register("email")}
             />
             {errors.email && (
-              <p className="text-xs text-center text-red-600">
+              <p className="text-center text-xs text-red-600">
                 {errors.email.message}
               </p>
             )}
@@ -127,7 +149,7 @@ export default function SettingsForm() {
               {...register("phone")}
             />
             {errors.phone && (
-              <p className="text-xs text-center text-red-600">
+              <p className="text-center text-xs text-red-600">
                 {errors.phone.message}
               </p>
             )}
@@ -148,7 +170,7 @@ export default function SettingsForm() {
                 {...register("address")}
               />
               {errors.address && (
-                <p className="text-xs text-center text-red-600">
+                <p className="text-center text-xs text-red-600">
                   {errors.address.message}
                 </p>
               )}
@@ -180,7 +202,7 @@ export default function SettingsForm() {
               {...register("minNoticeHours", { valueAsNumber: true })}
             />
             {errors.minNoticeHours && (
-              <p className="text-xs text-center text-red-600">
+              <p className="text-center text-xs text-red-600">
                 {errors.minNoticeHours.message}
               </p>
             )}
@@ -201,7 +223,7 @@ export default function SettingsForm() {
               {...register("reviewDeadlineHours", { valueAsNumber: true })}
             />
             {errors.reviewDeadlineHours && (
-              <p className="text-xs text-center text-red-600">
+              <p className="text-center text-xs text-red-600">
                 {errors.reviewDeadlineHours.message}
               </p>
             )}
@@ -222,7 +244,7 @@ export default function SettingsForm() {
               {...register("paymentDeadlineHours", { valueAsNumber: true })}
             />
             {errors.paymentDeadlineHours && (
-              <p className="text-xs text-center text-red-600">
+              <p className="text-center text-xs text-red-600">
                 {errors.paymentDeadlineHours.message}
               </p>
             )}
@@ -244,8 +266,10 @@ export default function SettingsForm() {
         <Button
           type="button"
           variant="outline"
+          disabled={isSubmitting}
           className="h-10"
           onClick={() => {
+            reset(initialSettings);
             setSaved(false);
           }}
         >
@@ -253,9 +277,10 @@ export default function SettingsForm() {
         </Button>
         <Button
           type="submit"
+          disabled={isSubmitting}
           className="h-10 bg-[#8a7226] text-white hover:bg-[#a68f2e]"
         >
-          Guardar alterações
+          {isSubmitting ? "A guardar..." : "Guardar alterações"}
         </Button>
       </div>
     </form>
