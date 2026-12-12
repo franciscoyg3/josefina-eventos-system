@@ -29,6 +29,7 @@ import {
   getAdminSettingsService,
   updateAdminSettingsService,
 } from "@/services/admin/adminSettings";
+import { getAdminBookingsService } from "@/services/admin/adminBookings";
 
 function revalidateServicePaths() {
   revalidatePath("/admin/services");
@@ -37,6 +38,10 @@ function revalidateServicePaths() {
 
 export async function getAdminDashboardAction() {
   return await getAdminDashboardService();
+}
+
+export async function getAdminBookingsAction() {
+  return await getAdminBookingsService();
 }
 
 export async function getAdminPaymentsAction() {
