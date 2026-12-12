@@ -12,6 +12,10 @@ import {
   type PlaceInfoData,
 } from "@/lib/validations/admin/settings/placeInfo";
 import {
+  rejectionSchema,
+  type RejectionData,
+} from "@/lib/validations/admin/reservations/rejection";
+import {
   createAdminServiceService,
   deleteAdminServiceService,
   getAdminServicesService,
@@ -29,7 +33,11 @@ import {
   getAdminSettingsService,
   updateAdminSettingsService,
 } from "@/services/admin/adminSettings";
-import { getAdminBookingsService } from "@/services/admin/adminBookings";
+import {
+  acceptAdminBookingService,
+  getAdminBookingsService,
+  rejectAdminBookingService,
+} from "@/services/admin/adminBookings";
 
 function revalidateServicePaths() {
   revalidatePath("/admin/services");
@@ -40,8 +48,53 @@ export async function getAdminDashboardAction() {
   return await getAdminDashboardService();
 }
 
+function revalidateBookingPaths() {
+  revalidatePath("/admin/reservations");
+  revalidatePath("/admin/dashboard");
+  revalidatePath("/admin/calendar");
+  revalidatePath("/customer/bookings");
+  revalidatePath("/customer/calendar");
+  revalidatePath("/reservations");
+}
+
 export async function getAdminBookingsAction() {
   return await getAdminBookingsService();
+}
+
+export async function acceptAdminBookingAction(id: number) {
+  if (!Number.isInteger(id) || id <= 0) {
+    return { error: "Identificador de reserva inválido." };
+  }
+
+  const result = await acceptAdminBookingService(id);
+  if ("error" in result) {
+    return { error: result.error };
+  }
+
+  revalidateBookingPaths();
+  return {
+    deadline: result.deadline,
+    success: "Pedido aceite! O cliente tem agora prazo para pagamento.",
+  };
+}
+
+export async function rejectAdminBookingAction(id: number, data: RejectionData) {
+  if (!Number.isInteger(id) || id <= 0) {
+    return { error: "Identificador de reserva inválido." };
+  }
+
+  const parsed = rejectionSchema.safeParse(data);
+  if (!parsed.success) {
+    return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
+  }
+
+  const result = await rejectAdminBookingService(id, parsed.data.rejectionReason);
+  if ("error" in result) {
+    return { error: result.error };
+  }
+
+  revalidateBookingPaths();
+  return { success: "Pedido recusado com sucesso." };
 }
 
 export async function getAdminPaymentsAction() {
