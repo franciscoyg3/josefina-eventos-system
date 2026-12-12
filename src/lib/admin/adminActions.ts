@@ -6,6 +6,11 @@ import {
   ServiceSchema,
   type ServiceData,
 } from "@/lib/validations/admin/services/services";
+import { EmailSchema, type InputData } from "@/lib/validations/auth/email";
+import {
+  PlaceInfoSchema,
+  type PlaceInfoData,
+} from "@/lib/validations/admin/settings/placeInfo";
 import {
   createAdminServiceService,
   deleteAdminServiceService,
@@ -16,6 +21,14 @@ import {
 import { getAdminDashboardService } from "@/services/admin/adminDashboard";
 import { getAdminPaymentsService } from "@/services/admin/adminPayments";
 import { getAdminCustomersService } from "@/services/admin/adminCustomers";
+import {
+  getAdminUsersService,
+  inviteAdminService,
+} from "@/services/admin/adminUsers";
+import {
+  getAdminSettingsService,
+  updateAdminSettingsService,
+} from "@/services/admin/adminSettings";
 
 function revalidateServicePaths() {
   revalidatePath("/admin/services");
@@ -32,6 +45,49 @@ export async function getAdminPaymentsAction() {
 
 export async function getAdminCustomersAction() {
   return await getAdminCustomersService();
+}
+
+export async function getAdminUsersAction() {
+  return await getAdminUsersService();
+}
+
+export async function inviteAdminAction(data: InputData) {
+  const parsed = EmailSchema.safeParse(data);
+  if (!parsed.success) {
+    return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
+  }
+
+  const result = await inviteAdminService(parsed.data.email);
+  if ("error" in result) {
+    return { error: result.error };
+  }
+
+  revalidatePath("/admin/users");
+  return { success: "Convite enviado com sucesso!" };
+}
+
+export async function getAdminSettingsAction() {
+  return await getAdminSettingsService();
+}
+
+export async function updateAdminSettingsAction(data: PlaceInfoData) {
+  const parsed = PlaceInfoSchema.safeParse(data);
+  if (!parsed.success) {
+    return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
+  }
+
+  const result = await updateAdminSettingsService(parsed.data);
+  if ("error" in result) {
+    return { error: result.error };
+  }
+
+  revalidatePath("/admin/settings");
+  revalidatePath("/customer/bookings/new");
+  revalidatePath("/");
+  return {
+    settings: result.settings,
+    success: "Definições guardadas com sucesso!",
+  };
 }
 
 export async function getAdminServicesAction() {
