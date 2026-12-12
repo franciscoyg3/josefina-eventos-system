@@ -3,18 +3,23 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import {
-  BookingSchema,
+  createBookingSchema,
   type BookingData,
 } from "@/lib/validations/bookings/booking";
 import {
   cancelCustomerBookingService,
   getCustomerBookingsService,
   getBookedDatesService,
+  getPlaceBookingRulesService,
   createNewBookingService,
 } from "@/services/customer/customerBookings";
 
 export async function createNewBookingAction(data: BookingData) {
-  const parsed = BookingSchema.safeParse(data);
+  const rules = await getPlaceBookingRulesService();
+  const parsed = createBookingSchema({
+    minNoticeHours: rules.minNoticeHours,
+    maxCapacity: rules.maxCapacity,
+  }).safeParse(data);
   if (!parsed.success) {
     return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
   }
