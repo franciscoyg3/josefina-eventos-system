@@ -1,7 +1,8 @@
 import { z } from "zod";
 
 const TIME_ZONE = "Africa/Luanda";
-const MAX_GUESTS = 200;
+const DEFAULT_MAX_GUESTS = 200;
+const DEFAULT_MIN_NOTICE_HOURS = 48;
 const MAX_NOTES = 500;
 
 // "AAAA-MM-DD" <-> Date
@@ -35,14 +36,15 @@ export const TIME_SLOTS = Array.from({ length: 48 }, (_, i) => {
 
 export const MAIN_SERVICE_ID = "aluguer-espaco";
 
-/** min date (AAAA-MM-DD): today at Luanda + 2 days. */
-export function getMinEventDate(now = new Date()): string {
-    const today = new Intl.DateTimeFormat("en-CA", {
+/** min date (AAAA-MM-DD): now + minNoticeHours at Luanda. */
+export function getMinEventDate(
+    now = new Date(),
+    minNoticeHours = DEFAULT_MIN_NOTICE_HOURS
+): string {
+    const minTime = new Date(now.getTime() + minNoticeHours * 60 * 60 * 1000);
+    return new Intl.DateTimeFormat("en-CA", {
         timeZone: TIME_ZONE,
-    }).format(now); // "AAAA-MM-DD"
-    const [y, m, d] = today.split("-").map(Number);
-    const min = new Date(Date.UTC(y, m - 1, d + 2));
-    return min.toISOString().slice(0, 10);
+    }).format(minTime);
 }
 
 const isRealDate = (value: string) => {
@@ -58,53 +60,67 @@ const isRealDate = (value: string) => {
 
 const timeRegex = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-export const BookingSchema = z
-    .object({
-        eventName: z
-            .string()
-            .trim()
-            .min(5, "O nome do evento deve ter pelo menos 5 caracteres")
-            .max(50, "Use no máximo 50 caracteres"),
+type BookingSchemaRules = {
+    minDate?: string;
+    minNoticeHours?: number;
+    maxCapacity?: number;
+};
 
-        eventDate: z
-            .string()
-            .refine(isRealDate, "Escolha a data do evento")
-            .refine(
-                (v) => !isRealDate(v) || v >= getMinEventDate(),
-                "A data precisa de pelo menos 48 horas de antecedência"
-            ),
+export function createBookingSchema(rules: BookingSchemaRules = {}) {
+    const minNoticeHours = rules.minNoticeHours ?? DEFAULT_MIN_NOTICE_HOURS;
+    const maxCapacity = rules.maxCapacity ?? DEFAULT_MAX_GUESTS;
+    const minDate = rules.minDate ?? getMinEventDate(new Date(), minNoticeHours);
 
-        eventType: z
-            .string()
-            .refine(
-                (v) => (EVENT_TYPES as readonly string[]).includes(v),
-                "Escolha o tipo de evento"
-            ),
+    return z
+        .object({
+            eventName: z
+                .string()
+                .trim()
+                .min(5, "O nome do evento deve ter pelo menos 5 caracteres")
+                .max(50, "Use no máximo 50 caracteres"),
 
-        startTime: z.string().regex(timeRegex, "Indique a hora de início"),
-        endTime: z.string().regex(timeRegex, "Indique a hora de fim"),
+            eventDate: z
+                .string()
+                .refine(isRealDate, "Escolha a data do evento")
+                .refine(
+                    (v) => !isRealDate(v) || v >= minDate,
+                    `A data precisa de pelo menos ${minNoticeHours} horas de antecedência`
+                ),
 
-        guests: z
-            .string()
-            .regex(/^\d+$/, "Indique o número de convidados")
-            .refine((v) => {
-                const n = Number(v);
-                return n >= 1 && n <= MAX_GUESTS;
-            }, "O salão comporta entre 1 e 200 convidados"),
+            eventType: z
+                .string()
+                .refine(
+                    (v) => (EVENT_TYPES as readonly string[]).includes(v),
+                    "Escolha o tipo de evento"
+                ),
 
-        serviceIds: z
-            .array(z.string())
-            .min(1, "Escolha pelo menos um serviço"),
+            startTime: z.string().regex(timeRegex, "Indique a hora de início"),
+            endTime: z.string().regex(timeRegex, "Indique a hora de fim"),
 
-        notes: z
-            .string()
-            .trim()
-            .max(MAX_NOTES, "Use no máximo 500 caracteres")
-            .optional(),
-    })
-    .refine((d) => d.startTime !== d.endTime, {
-        message: "A hora de fim deve ser diferente da hora de início",
-        path: ["endTime"],
-    });
+            guests: z
+                .string()
+                .regex(/^\d+$/, "Indique o número de convidados")
+                .refine((v) => {
+                    const n = Number(v);
+                    return n >= 1 && n <= maxCapacity;
+                }, `O salão comporta entre 1 e ${maxCapacity} convidados`),
+
+            serviceIds: z
+                .array(z.string())
+                .min(1, "Escolha pelo menos um serviço"),
+
+            notes: z
+                .string()
+                .trim()
+                .max(MAX_NOTES, "Use no máximo 500 caracteres")
+                .optional(),
+        })
+        .refine((d) => d.startTime !== d.endTime, {
+            message: "A hora de fim deve ser diferente da hora de início",
+            path: ["endTime"],
+        });
+}
+
+export const BookingSchema = createBookingSchema();
 
 export type BookingData = z.infer<typeof BookingSchema>;
