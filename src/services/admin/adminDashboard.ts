@@ -53,7 +53,7 @@ export async function getAdminDashboardService(): Promise<AdminDashboardData> {
     };
   }
 
-  const [bookings, paidPayments] = await Promise.all([
+  const [bookings, paidPayments, settings] = await Promise.all([
     db.orm.public.bookings
       .select("id", "eventType", "startAt", "endAt", "state", "expiresAt", "createdAt")
       .include("customer", (c) => c.select("name"))
@@ -62,15 +62,20 @@ export async function getAdminDashboardService(): Promise<AdminDashboardData> {
       .where({ state: "paid" })
       .select("amount")
       .all(),
+    db.orm.public.placeSettings
+      .select("reviewDeadlineHours")
+      .first(),
   ]);
 
   const now = new Date();
+  const reviewDeadlineMs =
+    (settings?.reviewDeadlineHours ?? 24) * 60 * 60 * 1000;
 
   const underReviewBookings = bookings
     .filter((b) => b.state === "underReview")
     .map((b) => {
       const deadlineDate =
-        b.expiresAt ?? new Date(b.createdAt.getTime() + 24 * 60 * 60 * 1000);
+        b.expiresAt ?? new Date(b.createdAt.getTime() + reviewDeadlineMs);
       return {
         id: b.id,
         customerName: b.customer?.name ?? "Cliente",
