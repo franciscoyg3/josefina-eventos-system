@@ -59,6 +59,7 @@ export type AdminService = {
   category: "PRINCIPAL" | "EXTRA";
   price: number; // Kwanzas
   unit: string; // "for event", "for guest"...
+  billingType?: "perEvent" | "perGuest" | "perHour";
   description: string;
   active: boolean;
 };
