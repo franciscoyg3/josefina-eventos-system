@@ -1,7 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { UserPlus } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,29 +17,52 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { EmailSchema, InputData } from "@/lib/validations/auth/email";
+import { inviteAdminAction } from "@/lib/admin/adminActions";
+import { EmailSchema, type InputData } from "@/lib/validations/auth/email";
 
 export default function InviteAdminDialog() {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
-  const { register, handleSubmit, reset, formState: { errors } } = useForm<InputData>({
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<InputData>({
     resolver: zodResolver(EmailSchema),
     defaultValues: {
       email: "",
-    }
-  })
+    },
+  });
 
   const handleOpenChange = (value: boolean) => {
     setOpen(value);
-    if (!value) setSentTo(null);
+    if (!value) {
+      setSentTo(null);
+      reset();
+    }
   };
 
-  const InviteAdminSubmitHandler = (data: InputData) => {
-    console.log(data);
-    reset();
-    setSentTo(data.email);
+  const inviteAdminSubmitHandler = async (data: InputData) => {
+    const result = await inviteAdminAction(data);
+
+    if ("fieldErrors" in result && result.fieldErrors?.email?.[0]) {
+      setError("email", { message: result.fieldErrors.email[0] });
+      return;
+    }
+
+    if ("error" in result && result.error) {
+      toast.error(result.error);
+      return;
+    }
+
+    if ("success" in result && result.success) {
+      reset();
+      setSentTo(data.email);
+      router.refresh();
+    }
   };
 
   return (
@@ -81,7 +108,7 @@ export default function InviteAdminDialog() {
               </DialogHeader>
 
               <form
-                onSubmit={handleSubmit(InviteAdminSubmitHandler)}
+                onSubmit={handleSubmit(inviteAdminSubmitHandler)}
                 className="space-y-5"
               >
                 <Field>
@@ -106,7 +133,7 @@ export default function InviteAdminDialog() {
                     }`}
                   />
                   {errors.email && (
-                    <p className="text-xs text-center text-red-600">
+                    <p className="text-center text-xs text-red-600">
                       {errors.email.message}
                     </p>
                   )}
@@ -116,15 +143,17 @@ export default function InviteAdminDialog() {
                   <Button
                     type="button"
                     variant="outline"
+                    disabled={isSubmitting}
                     onClick={() => handleOpenChange(false)}
                   >
                     Cancelar
                   </Button>
                   <Button
                     type="submit"
+                    disabled={isSubmitting}
                     className="bg-[#8a7226] text-white hover:bg-[#a68f2e]"
                   >
-                    Enviar convite
+                    {isSubmitting ? "A enviar..." : "Enviar convite"}
                   </Button>
                 </DialogFooter>
               </form>
