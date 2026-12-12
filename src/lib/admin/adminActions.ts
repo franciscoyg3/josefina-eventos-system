@@ -13,10 +13,25 @@ import {
   setAdminServiceStateService,
   updateAdminServiceService,
 } from "@/services/admin/adminServices";
+import { getAdminDashboardService } from "@/services/admin/adminDashboard";
+import { getAdminPaymentsService } from "@/services/admin/adminPayments";
+import { getAdminCustomersService } from "@/services/admin/adminCustomers";
 
 function revalidateServicePaths() {
   revalidatePath("/admin/services");
   revalidatePath("/customer/bookings/new");
+}
+
+export async function getAdminDashboardAction() {
+  return await getAdminDashboardService();
+}
+
+export async function getAdminPaymentsAction() {
+  return await getAdminPaymentsService();
+}
+
+export async function getAdminCustomersAction() {
+  return await getAdminCustomersService();
 }
 
 export async function getAdminServicesAction() {
