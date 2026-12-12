@@ -1,11 +1,17 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import PageHeader from "@/components/admin/PageHeader";
 import AdminCalendar from "@/components/calendar/AdminCalendar";
-import { bookings } from "@/lib/admin/mockData";
-
+import { getAdminBookingsAction } from "@/lib/admin/adminActions";
 
 function CalendarSkeleton() {
   return <div className="h-128 animate-pulse rounded-xl border bg-card" />;
+}
+
+async function CalendarContent() {
+  await connection();
+  const bookings = await getAdminBookingsAction();
+  return <AdminCalendar bookings={bookings} />;
 }
 
 export default function Calendar() {
@@ -16,7 +22,7 @@ export default function Calendar() {
         description="Veja as datas ocupadas, os pedidos em curso e os dias livres."
       />
       <Suspense fallback={<CalendarSkeleton />}>
-        <AdminCalendar bookings={bookings} />
+        <CalendarContent />
       </Suspense>
     </div>
   );

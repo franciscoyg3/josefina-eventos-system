@@ -6,7 +6,12 @@ export type BookingStatus =
   | "EXPIRED"
   | "CANCELLED";
 
-export type PaymentStatus = "PAID" | "PENDING" | "EXPIRED";
+export type PaymentStatus =
+  | "PAID"
+  | "PENDING"
+  | "EXPIRED"
+  | "FAILED"
+  | "REFUNDED";
 
 export type AdminBooking = {
   id: string;
@@ -59,6 +64,7 @@ export type AdminService = {
   category: "PRINCIPAL" | "EXTRA";
   price: number; // Kwanzas
   unit: string; // "for event", "for guest"...
+  billingType?: "perEvent" | "perGuest" | "perHour";
   description: string;
   active: boolean;
 };

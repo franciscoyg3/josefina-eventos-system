@@ -1,59 +1,72 @@
+import { Suspense } from "react";
 import Link from "next/link";
+import { connection } from "next/server";
 import { BadgeCheck, ClipboardList, Clock, Wallet } from "lucide-react";
 import PageHeader from "@/components/admin/PageHeader";
 import StatCard from "@/components/admin/StatCard";
+import { getAdminDashboardAction } from "@/lib/admin/adminActions";
 import { formatDate, formatDateTime, formatKwanza } from "@/lib/admin/format";
-import { bookings, payments } from "@/lib/admin/mockData";
 
 const card = "rounded-xl border bg-card p-6";
 const link = "text-sm text-[#8a7226] hover:text-[#a68f2e] dark:text-[#c9b052]";
 
-export default function DashboardPage() {
-  const underReview = bookings
-    .filter((b) => b.status === "UNDER_REVIEW")
-    .sort((a, b) => (a.deadline ?? "").localeCompare(b.deadline ?? ""));
-  const awaitingPayment = bookings.filter(
-    (b) => b.status === "AWAITING_PAYMENT",
+function DashboardSkeleton() {
+  return (
+    <div className="space-y-8">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div
+            key={i}
+            className="h-32 animate-pulse rounded-xl border bg-card"
+          />
+        ))}
+      </div>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="h-64 animate-pulse rounded-xl border bg-card" />
+        <div className="h-64 animate-pulse rounded-xl border bg-card" />
+      </div>
+    </div>
   );
-  const approved = bookings
-    .filter((b) => b.status === "APPROVED")
-    .sort((a, b) => a.eventDate.localeCompare(b.eventDate));
-  const received = payments
-    .filter((p) => p.status === "PAID")
-    .reduce((sum, p) => sum + p.amount, 0);
+}
+
+async function DashboardContent() {
+  await connection();
+  const {
+    underReviewCount,
+    awaitingPaymentCount,
+    approvedCount,
+    totalReceived,
+    underReviewList,
+    upcomingEvents,
+  } = await getAdminDashboardAction();
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-8">
-      <PageHeader
-        title="Dashboard"
-        description="Resumo dos pedidos, dos pagamentos e da ocupação do salão."
-      />
-
+    <>
       <section
         aria-label="Resumo"
         className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
       >
         <StatCard
           label="Pedidos para analisar"
-          value={underReview.length}
+          value={underReviewCount}
           hint="Tem 24 horas para responder a cada um"
           icon={<ClipboardList />}
         />
         <StatCard
           label="A aguardar pagamento"
-          value={awaitingPayment.length}
+          value={awaitingPaymentCount}
           hint="A data fica reservada até ao prazo"
           icon={<Clock />}
         />
         <StatCard
           label="Reservas aprovadas"
-          value={approved.length}
+          value={approvedCount}
           hint="Já pagas e confirmadas"
           icon={<BadgeCheck />}
         />
         <StatCard
           label="Total recebido"
-          value={formatKwanza(received)}
+          value={formatKwanza(totalReceived)}
           hint="Pagamentos confirmados"
           icon={<Wallet />}
         />
@@ -68,13 +81,13 @@ export default function DashboardPage() {
             </Link>
           </div>
 
-          {underReview.length === 0 ? (
+          {underReviewList.length === 0 ? (
             <p className="mt-4 text-sm text-muted-foreground">
               Não há pedidos à espera de resposta.
             </p>
           ) : (
             <ul className="mt-4 divide-y">
-              {underReview.map((b) => (
+              {underReviewList.map((b) => (
                 <li
                   key={b.id}
                   className="flex items-start justify-between gap-4 py-3"
@@ -85,14 +98,12 @@ export default function DashboardPage() {
                       {b.eventType}, {formatDate(b.eventDate)}
                     </p>
                   </div>
-                  {b.deadline && (
-                    <p className="text-right text-xs text-muted-foreground">
-                      Responder até
-                      <span className="block text-sm text-foreground">
-                        {formatDateTime(b.deadline)}
-                      </span>
-                    </p>
-                  )}
+                  <p className="text-right text-xs text-muted-foreground">
+                    Responder até
+                    <span className="block text-sm text-foreground">
+                      {formatDateTime(b.deadline)}
+                    </span>
+                  </p>
                 </li>
               ))}
             </ul>
@@ -107,13 +118,13 @@ export default function DashboardPage() {
             </Link>
           </div>
 
-          {approved.length === 0 ? (
+          {upcomingEvents.length === 0 ? (
             <p className="mt-4 text-sm text-muted-foreground">
               Ainda não há eventos confirmados.
             </p>
           ) : (
             <ul className="mt-4 divide-y">
-              {approved.map((b) => (
+              {upcomingEvents.map((b) => (
                 <li
                   key={b.id}
                   className="flex items-start justify-between gap-4 py-3"
@@ -136,6 +147,20 @@ export default function DashboardPage() {
           )}
         </section>
       </div>
+    </>
+  );
+}
+
+export default function DashboardPage() {
+  return (
+    <div className="mx-auto w-full max-w-6xl space-y-8">
+      <PageHeader
+        title="Dashboard"
+        description="Resumo dos pedidos, dos pagamentos e da ocupação do salão."
+      />
+      <Suspense fallback={<DashboardSkeleton />}>
+        <DashboardContent />
+      </Suspense>
     </div>
   );
 }

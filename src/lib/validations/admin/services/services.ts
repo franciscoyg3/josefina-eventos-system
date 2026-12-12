@@ -3,7 +3,7 @@ import { z } from "zod";
 const hasMaxTwoDecimals = (val: number) =>
     Number.isInteger(Number((val * 100).toFixed(6)));
 
-const BillingTypeEnum = z.enum(["per_guest", "per_event"], {
+const BillingTypeEnum = z.enum(["perEvent", "perGuest", "perHour"], {
     error: "Selecione um tipo de cobrança válido.",
 });
 

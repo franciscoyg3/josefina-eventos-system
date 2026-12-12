@@ -1,6 +1,18 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
 import PageHeader from "@/components/admin/PageHeader";
 import ServicesManager from "@/components/admin/ServicesManager";
-import { services } from "@/lib/admin/mockData";
+import { getAdminServicesAction } from "@/lib/admin/adminActions";
+
+function ServicesSkeleton() {
+  return <div className="h-80 animate-pulse rounded-xl border bg-card" />;
+}
+
+async function ServicesLoader() {
+  await connection();
+  const services = await getAdminServicesAction();
+  return <ServicesManager initialServices={services} />;
+}
 
 export default function ServicesPage() {
   return (
@@ -9,7 +21,9 @@ export default function ServicesPage() {
         title="Serviços"
         description="Os serviços e os preços que os clientes veem ao criar uma reserva."
       />
-      <ServicesManager initialServices={services} />
+      <Suspense fallback={<ServicesSkeleton />}>
+        <ServicesLoader />
+      </Suspense>
     </div>
   );
 }
