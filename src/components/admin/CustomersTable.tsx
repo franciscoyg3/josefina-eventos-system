@@ -51,7 +51,9 @@ export default function CustomersTable({ customers }: { customers: AdminCustomer
             {results.length === 0 && (
               <tr>
                 <td colSpan={5} className="px-4 py-10 text-center text-muted-foreground">
-                  Nenhum cliente corresponde à pesquisa.
+                  {customers.length === 0
+                    ? "Ainda não há clientes registados."
+                    : "Nenhum cliente corresponde à pesquisa."}
                 </td>
               </tr>
             )}
