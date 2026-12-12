@@ -4,6 +4,7 @@ import { getMinEventDate } from "@/lib/validations/bookings/booking";
 import {
     getAvailableServicesService,
     getBookedDatesService,
+    getPlaceBookingRulesService,
 } from "@/services/customer/customerBookings";
 
 const DATE_KEY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
@@ -14,13 +15,14 @@ export default async function BookingFormLoader({
     searchParams: Promise<{ date?: string }>;
 }) {
     await connection();
-    const [{ date }, bookedDates, services] = await Promise.all([
+    const [{ date }, bookedDates, services, rules] = await Promise.all([
         searchParams,
         getBookedDatesService(),
         getAvailableServicesService(),
+        getPlaceBookingRulesService(),
     ]);
 
-    const minDate = getMinEventDate();
+    const minDate = getMinEventDate(new Date(), rules.minNoticeHours);
     const initialDate =
         date &&
         DATE_KEY_REGEX.test(date) &&
@@ -33,6 +35,8 @@ export default async function BookingFormLoader({
         <BookingForm
             initialDate={initialDate}
             minDate={minDate}
+            minNoticeHours={rules.minNoticeHours}
+            maxCapacity={rules.maxCapacity}
             bookedDates={bookedDates}
             services={services}
         />
