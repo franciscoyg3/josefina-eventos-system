@@ -27,30 +27,30 @@ const services = [
   {
     name: "Catering",
     description: "Serviço de comida e bebida para os convidados.",
-    category: "catering",
+    category: "extra",
     billingType: "perGuest",
-    price: 5000,
+    price: "5000.00",
   },
   {
     name: "DJ",
     description: "DJ e equipamento de som durante o evento.",
-    category: "entertainment",
+    category: "extra",
     billingType: "perEvent",
-    price: 80000,
+    price: "80000.00",
   },
   {
     name: "Piscina",
     description: "Utilização da piscina, cobrada por hora.",
-    category: "leisure",
+    category: "extra",
     billingType: "perHour",
-    price: 15000,
+    price: "15000.00",
   },
   {
     name: "Decoração",
     description: "Decoração temática do salão.",
-    category: "decoration",
+    category: "extra",
     billingType: "perEvent",
-    price: 60000,
+    price: "60000.00",
   },
 ] as const;
 
