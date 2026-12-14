@@ -62,6 +62,22 @@ async function main() {
       conflictOn: { name: service.name },
     });
   }
+
+  await db.orm.public.placeSettings.upsert({
+    create: {
+      id: 1,
+      name: "Josefina Eventos",
+      email: "geral@josefinaeventos.ao",
+      phone: "+244942006034",
+      address: "Rua da Farmácia Central, Talatona, Luanda",
+      maxCapacity: 200,
+      minNoticeHours: 48,
+      reviewDeadlineHours: 24,
+      paymentDeadlineHours: 24,
+    },
+    update: {},
+    conflictOn: { id: 1 },
+  });
 }
 
 main()
