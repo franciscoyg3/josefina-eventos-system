@@ -21,10 +21,10 @@ async function getSettingsInfo() {
     .first();
 
   return res ?? {
-    name: "",
-    email: "",
-    phone: "",
-    address: "",
+    name: "Josefina Eventos",
+    email: "geral@josefina.ao",
+    phone: "942006034",
+    address: "Rua da Farmácia Central, Talatona",
   };
 }
 
