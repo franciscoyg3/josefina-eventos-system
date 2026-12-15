@@ -42,7 +42,7 @@ export async function updateAdminSettingsService(
 ): Promise<{ settings: PlaceInfoData } | { error: string }> {
   const session = await auth();
   if (!session?.user || session.user.role !== "admin") {
-    return { error: "Sessão expirada ou sem permissão de administrador." };
+    throw new Error("Sem permissão de administrador.");
   }
 
   const existing = await db.orm.public.placeSettings.select("id").first();
