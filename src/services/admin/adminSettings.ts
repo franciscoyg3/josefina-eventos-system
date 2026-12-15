@@ -1,6 +1,7 @@
 import "server-only";
 import { auth } from "@/auth";
 import { db } from "@/prisma/db";
+import { updateTag } from "next/cache";
 import type { PlaceInfoData } from "@/lib/validations/admin/settings/placeInfo";
 
 export const DEFAULT_PLACE_SETTINGS: PlaceInfoData = {
@@ -66,6 +67,8 @@ export async function updateAdminSettingsService(
   if (!saved) {
     return { error: "Não foi possível guardar as definições." };
   }
+
+  updateTag("placeSettings");
 
   return {
     settings: {
