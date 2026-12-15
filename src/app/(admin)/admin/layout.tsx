@@ -16,6 +16,7 @@ import {
   UserCog,
   Users,
 } from "lucide-react";
+import { Toaster } from "sonner";
 import AppSidebar from "@/components/layout/AppSidebar";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -99,7 +100,10 @@ export default function CustomerLayout({
           </Link>
         </header>
 
-        <div className="flex-1 p-4 md:p-6">{children}</div>
+        <div className="flex-1 p-4 md:p-6">
+          {children}
+          <Toaster richColors />
+        </div>
       </SidebarInset>
     </SidebarProvider>
   );
