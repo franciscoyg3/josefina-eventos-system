@@ -1,5 +1,6 @@
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import { FooterSkeleton } from "@/components/layout/FooterSkeleton";
 import { Suspense } from "react";
 import { HeaderSkeleton } from "@/components/layout/HeaderSkeleton";
 
@@ -10,7 +11,9 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
         <Header />
       </Suspense>
       {children}
-      <Footer />
+      <Suspense fallback={<FooterSkeleton />}>
+        <Footer />
+      </Suspense>
     </main>
   );
 }
