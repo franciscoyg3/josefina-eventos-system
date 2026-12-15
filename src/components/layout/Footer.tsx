@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { FooterSkeleton } from "./FooterSkeleton";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/prisma/db";
 
@@ -20,12 +21,8 @@ async function getSettingsInfo() {
     .select("name", "email", "phone", "address")
     .first();
 
-  return res ?? {
-    name: "Josefina Eventos",
-    email: "geral@josefina.ao",
-    phone: "942006034",
-    address: "Rua da Farmácia Central, Talatona",
-  };
+  if (!res) throw new Error("placeSettings (id: 1) não encontrado");
+  return res;
 }
 
 export default async function Footer() {
@@ -34,6 +31,9 @@ export default async function Footer() {
   cacheTag("placeSettings");
   const placeSettings = await getSettingsInfo();
 
+  if (!placeSettings) return <FooterSkeleton />;
+  const { name, email, phone, address } = placeSettings;
+
   return (
     <footer className="bg-background">
       <Separator />
@@ -41,7 +41,7 @@ export default async function Footer() {
         <div className="flex flex-col justify-between gap-8">
           <div className="space-y-4">
             <h2 className="font-serif text-2xl text-[#8a7226]">
-              {placeSettings.name}
+              {name}
             </h2>
             <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
               Onde a elegância encontra a perfeição. O seu parceiro de confiança
@@ -50,7 +50,7 @@ export default async function Footer() {
           </div>
 
           <p className="max-w-xs text-xs text-muted-foreground/80">
-            © {new Date().getFullYear()} {placeSettings.name}. Desenvolvido por
+            © {new Date().getFullYear()} {name}. Desenvolvido por
             Cláudio Francisco.
           </p>
         </div>
@@ -76,21 +76,21 @@ export default async function Footer() {
             Contatos
           </h3>
           <address className="space-y-3 text-sm not-italic text-muted-foreground">
-            <p>{placeSettings.address}</p>
+            <p>{address}</p>
             <p>
               <a
-                href={`mailto:${placeSettings.email}`}
+                href={`mailto:${email}`}
                 className="transition-colors hover:text-foreground"
               >
-                {placeSettings.email}
+                {email}
               </a>
             </p>
             <p>
               <a
-                href={`tel:${placeSettings.phone.replace(/\s/g, "")}`}
+                href={`tel:${phone.replace(/\s/g, "")}`}
                 className="transition-colors hover:text-foreground"
               >
-                {placeSettings.phone}
+                {phone}
               </a>
             </p>
           </address>
