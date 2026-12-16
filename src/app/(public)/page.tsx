@@ -1,8 +1,10 @@
-"use client";
-
+import { db } from "@/prisma/db";
+import { Suspense } from "react";
+import { cacheLife, cacheTag } from "next/cache";
 import { Cormorant_Garamond } from "next/font/google";
 import Image from "next/image";
-import { motion, type Variants } from "motion/react";
+import * as motion from "motion/react-client";
+import type { Variants } from "motion/react"; 
 import Link from "next/link";
 import ServiceCard from "@/components/layout/ServiceCard";
 import Hero from "@/components/layout/Hero";
@@ -35,6 +37,32 @@ const item: Variants = {
     y: 0,
     transition: { duration: 0.7, ease: "easeOut" },
   },
+}
+
+async function getSpotName() {
+  "use cache";
+  cacheLife("days");
+  cacheTag("placeSettings");
+
+  const res = await db.orm.public.placeSettings
+    .where({ id: 1 })
+    .select("name")
+    .first();
+
+  if (!res) throw new Error("placeSettings (id: 1) não encontrado");
+
+  return res.name;
+}
+
+async function SpotName() {
+  const name = await getSpotName();
+  return <>{name}</>;
+}
+
+function SpotNameFallback() {
+  return (
+    <span className="inline-block h-[1em] w-40 animate-pulse rounded bg-muted align-middle" />
+  );
 }
 
 export default function Home() {
@@ -108,7 +136,10 @@ export default function Home() {
           variants={item}
           className={`${cormorant.className} mt-6 text-4xl text-[#a68f2e] md:text-5xl`}
         >
-          Bem-vindo à Josefina Eventos
+          Bem-vindo à{" "}
+          <Suspense fallback={<SpotNameFallback />}>
+            <SpotName />
+          </Suspense>
         </motion.h2>
 
         <motion.div
@@ -120,11 +151,15 @@ export default function Home() {
           variants={item}
           className="max-w-xl text-sm leading-7 text-neutral-600"
         >
-          A Josefina Eventos posiciona-se como um santuário para as celebrações
-          mais significativas. O nosso compromisso com a hospitalidade
-          intemporal e o luxo discreto garante que cada detalhe do seu evento
-          seja tratado com a máxima dedicação e profissionalismo. Oferecemos um
-          ambiente expansivo e sereno, onde o design moderno se encontra com a
+          A{" "}
+          <Suspense fallback={<SpotNameFallback />}>
+            <SpotName />
+          </Suspense>{" "}
+          posiciona-se como um santuário para as celebrações mais
+          significativas. O nosso compromisso com a hospitalidade intemporal e o
+          luxo discreto garante que cada detalhe do seu evento seja tratado com
+          a máxima dedicação e profissionalismo. Oferecemos um ambiente
+          expansivo e sereno, onde o design moderno se encontra com a
           sofisticação clássica.
         </motion.p>
       </motion.section>

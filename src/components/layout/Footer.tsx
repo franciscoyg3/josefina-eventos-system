@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { cacheLife } from "next/cache";
+import { FooterSkeleton } from "./FooterSkeleton";
+import { cacheLife, cacheTag } from "next/cache";
+import { db } from "@/prisma/db";
 
 const navLinks = [
     { label: "Início", href: "/" },
@@ -9,92 +11,101 @@ const navLinks = [
     { label: "Reservas", href: "/reservations" },
 ];
 
-const Footer = async () => {
-    "use cache";
-    cacheLife("days");
+async function getSettingsInfo() {
+  "use cache";
+  cacheLife("days");
+  cacheTag("placeSettings");
 
-    return (
-      <footer className="bg-background">
-        <Separator />
-        <div className="mx-auto grid max-w-5xl gap-10 px-6 py-12 md:grid-cols-[1.4fr_1fr_1fr]">
-          <div className="flex flex-col justify-between gap-8">
-            <div className="space-y-4">
-              <h2 className="font-serif text-2xl text-[#8a7226]">
-                Josefina Eventos
-              </h2>
-              <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
-                Onde a elegância encontra a perfeição. O seu parceiro de
-                confiança para celebrações memoráveis.
-              </p>
-            </div>
+  const res = await db.orm.public.placeSettings
+    .where({ id: 1 })
+    .select("name", "email", "phone", "address")
+    .first();
 
-            <p className="max-w-xs text-xs text-muted-foreground/80">
-              © {new Date().getFullYear()} Josefina Eventos. Desenvolvido por
-              Cláudio Francisco.
+  if (!res) throw new Error("placeSettings (id: 1) não encontrado");
+  return res;
+}
+
+export default async function Footer() {
+  "use cache";
+  cacheLife("days");
+  cacheTag("placeSettings");
+  const placeSettings = await getSettingsInfo();
+
+  if (!placeSettings) return <FooterSkeleton />;
+  const { name, email, phone, address } = placeSettings;
+
+  return (
+    <footer className="bg-background">
+      <Separator />
+      <div className="mx-auto grid max-w-5xl gap-10 px-6 py-12 md:grid-cols-[1.4fr_1fr_1fr]">
+        <div className="flex flex-col justify-between gap-8">
+          <div className="space-y-4">
+            <h2 className="font-serif text-2xl text-[#8a7226]">
+              {name}
+            </h2>
+            <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
+              Onde a elegância encontra a perfeição. O seu parceiro de confiança
+              para celebrações memoráveis.
             </p>
           </div>
 
-          {/* Navigation */}
-          <nav aria-label="Navegação do rodapé" className="space-y-4">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Navegação
-            </h3>
-            <ul className="space-y-2 text-sm text-muted-foreground">
-              {navLinks.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="transition-colors hover:text-foreground"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          {/* Contact */}
-          <div id="contacts" className="space-y-4">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Contatos
-            </h3>
-            <address className="space-y-3 text-sm not-italic text-muted-foreground">
-              <p>
-                Rua da Dona Chepa, Benfica
-                <br />
-                Luanda, Angola
-              </p>
-              <p>
-                <a
-                  href="mailto:josefina_eventos@gmail.com"
-                  className="transition-colors hover:text-foreground"
-                >
-                  josefina_eventos@gmail.com
-                </a>
-              </p>
-              <p>
-                <a
-                  href="tel:+244937006425"
-                  className="transition-colors hover:text-foreground"
-                >
-                  +244 937 006 425
-                </a>
-              </p>
-            </address>
-
-            <Button
-              variant="outline"
-              size="sm"
-              nativeButton={false}
-              render={<Link href="/reservations" />}
-              className="border-[#8a7226] text-[#8a7226] hover:bg-[#8a7226] hover:text-white"
-            >
-              Pedir Orçamento
-            </Button>
-          </div>
+          <p className="max-w-xs text-xs text-muted-foreground/80">
+            © {new Date().getFullYear()} {name}. Desenvolvido por
+            Cláudio Francisco.
+          </p>
         </div>
-      </footer>
-    );
-};
+        <nav aria-label="Navegação do rodapé" className="space-y-4">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Navegação
+          </h3>
+          <ul className="space-y-2 text-sm text-muted-foreground">
+            {navLinks.map((link) => (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  className="transition-colors hover:text-foreground"
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div id="contacts" className="space-y-4">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Contatos
+          </h3>
+          <address className="space-y-3 text-sm not-italic text-muted-foreground">
+            <p>{address}</p>
+            <p>
+              <a
+                href={`mailto:${email}`}
+                className="transition-colors hover:text-foreground"
+              >
+                {email}
+              </a>
+            </p>
+            <p>
+              <a
+                href={`tel:${phone.replace(/\s/g, "")}`}
+                className="transition-colors hover:text-foreground"
+              >
+                {phone}
+              </a>
+            </p>
+          </address>
 
-export default Footer;
+          <Button
+            variant="outline"
+            size="sm"
+            nativeButton={false}
+            render={<Link href="/reservations" />}
+            className="border-[#8a7226] text-[#8a7226] hover:bg-[#8a7226] hover:text-white"
+          >
+            Pedir Orçamento
+          </Button>
+        </div>
+      </div>
+    </footer>
+  );
+};

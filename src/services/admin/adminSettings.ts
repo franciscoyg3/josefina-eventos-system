@@ -1,20 +1,20 @@
 import "server-only";
 import { auth } from "@/auth";
 import { db } from "@/prisma/db";
+import { updateTag } from "next/cache";
 import type { PlaceInfoData } from "@/lib/validations/admin/settings/placeInfo";
 
 export const DEFAULT_PLACE_SETTINGS: PlaceInfoData = {
   name: "Josefina Eventos",
   maxCapacity: 200,
-  email: "josefina_eventos@gmail.com",
-  phone: "937 006 425",
+  email: "geral@josefina.ao",
+  phone: "+244 942006034",
   address: "Rua da Dona Chepa, Benfica, Luanda",
   minNoticeHours: 48,
   reviewDeadlineHours: 24,
   paymentDeadlineHours: 24,
 };
 
-/** Loads the venue settings from the database, falling back to defaults if not yet saved. */
 export async function getAdminSettingsService(): Promise<PlaceInfoData> {
   const session = await auth();
   if (!session?.user || session.user.role !== "admin") {
@@ -37,13 +37,12 @@ export async function getAdminSettingsService(): Promise<PlaceInfoData> {
   return row ?? DEFAULT_PLACE_SETTINGS;
 }
 
-/** Updates the venue settings row, or creates one if none exists yet. */
 export async function updateAdminSettingsService(
   data: PlaceInfoData,
 ): Promise<{ settings: PlaceInfoData } | { error: string }> {
   const session = await auth();
   if (!session?.user || session.user.role !== "admin") {
-    return { error: "Sessão expirada ou sem permissão de administrador." };
+    throw new Error("Sem permissão de administrador.");
   }
 
   const existing = await db.orm.public.placeSettings.select("id").first();
@@ -68,6 +67,8 @@ export async function updateAdminSettingsService(
   if (!saved) {
     return { error: "Não foi possível guardar as definições." };
   }
+
+  updateTag("placeSettings");
 
   return {
     settings: {

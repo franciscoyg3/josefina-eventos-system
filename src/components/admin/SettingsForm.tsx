@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -25,7 +24,6 @@ export default function SettingsForm({
   initialSettings: PlaceInfoData;
 }) {
   const router = useRouter();
-  const [saved, setSaved] = useState(false);
   const {
     register,
     handleSubmit,
@@ -56,7 +54,6 @@ export default function SettingsForm({
 
     if ("settings" in result && result.settings) {
       reset(result.settings);
-      setSaved(true);
       toast.success(result.success);
       router.refresh();
     }
@@ -66,7 +63,6 @@ export default function SettingsForm({
     <form
       noValidate
       onSubmit={handleSubmit(settingsSubmitHandler)}
-      onChange={() => setSaved(false)}
       className="space-y-6"
     >
       <section className={card}>
@@ -258,11 +254,6 @@ export default function SettingsForm({
       </section>
 
       <div className="flex items-center justify-end gap-4">
-        {saved && (
-          <p role="status" className="text-sm text-muted-foreground">
-            Alterações guardadas.
-          </p>
-        )}
         <Button
           type="button"
           variant="outline"
@@ -270,7 +261,6 @@ export default function SettingsForm({
           className="h-10"
           onClick={() => {
             reset(initialSettings);
-            setSaved(false);
           }}
         >
           Cancelar
