@@ -2,6 +2,7 @@ import { auth } from "@/auth";
 import HeaderView from "./HeaderView";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/prisma/db";
+import { connection } from "next/server";
 
 async function getSpotName() {
   "use cache";
@@ -19,6 +20,7 @@ async function getSpotName() {
 }
 
 export default async function Header() {
+  await connection();
   const [session, spotName] = await Promise.all([auth(), getSpotName()]);
 
   const user = session?.user
