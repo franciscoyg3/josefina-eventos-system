@@ -1,13 +1,16 @@
 FROM node:26-alpine
 LABEL maintainer="claudiofrancisco@gmail.com"
-WORKDIR /app
 
-COPY package*.json ./
+WORKDIR /app
+RUN chown node:node /app
+USER node
+
+COPY --chown=node:node package*.json ./
 RUN npm ci
 
-COPY . .
-RUN npm run build
+COPY --chown=node:node . .
+RUN --mount=type=secret,id=env,target=/app/.env,uid=1000,required=true \
+    npm run build
 
 EXPOSE 3000
-USER node
 CMD ["npm", "start"]
