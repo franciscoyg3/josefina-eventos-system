@@ -4,7 +4,6 @@ import { auth } from "@/auth";
 import { db } from "@/prisma/db";
 import type { AdminUser } from "@/types/adminTypes";
 
-/** Loads all admin accounts and pending admin invitations from the database. */
 export async function getAdminUsersService(): Promise<AdminUser[]> {
   const session = await auth();
   if (!session?.user || session.user.role !== "admin") {
@@ -33,7 +32,6 @@ export async function getAdminUsersService(): Promise<AdminUser[]> {
     });
 }
 
-/** Creates or refreshes an invited admin account and its invitation token. */
 export async function inviteAdminService(
   email: string,
 ): Promise<{ success: true } | { error: string }> {
