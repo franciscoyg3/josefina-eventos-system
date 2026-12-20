@@ -1,6 +1,7 @@
 import { db } from "@/prisma/db";
 import bcrypt from "bcryptjs";
 import "server-only";
+import { notifyWelcome } from "../emails/notifyUsers";
 
 export type FieldErrors = Partial<
   Record<"name" | "email" | "phone" | "password" | "confirmPassword", string[]>
@@ -35,11 +36,13 @@ export async function createCustomerService({
 
     const passwordHash = await bcrypt.hash(password, 12);
 
-    await db.orm.public.users.create({
+    const user = await db.orm.public.users.create({
         name: name,
         email: email,
         phone: phone,
         password: passwordHash,
         role: "customer",
     });
+
+    await notifyWelcome({ name: user.name, email: user.email }) 
 }
