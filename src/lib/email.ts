@@ -35,6 +35,6 @@ export async function sendEmail ({ to, subject, react }: SendEmailProps) {
 
         return { success: true as const, id: info.messageId };
     } catch (error) {
-        return { success: false as const, error: "Falha ao enviar o email" };  
+      return { success: false as const, error: "Falha ao enviar o email" };  
     }
 }
