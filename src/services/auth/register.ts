@@ -1,7 +1,7 @@
 import { db } from "@/prisma/db";
 import bcrypt from "bcryptjs";
 import "server-only";
-import { notifyWelcome } from "../emails/notifyUsers";
+import { notifyWelcome } from "@/services/emails/notifyUsers";
 
 export type FieldErrors = Partial<
   Record<"name" | "email" | "phone" | "password" | "confirmPassword", string[]>
