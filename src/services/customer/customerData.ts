@@ -5,6 +5,8 @@ import { auth } from "@/auth";
 import {
   PersonalData
 } from "@/lib/validations/customer/profile/personalData";
+import { notifyPersonalDataChange } from "@/services/emails/notifyUsers";
+import { notifyPasswordChange } from "@/services/emails/notifyUsers";
 
 export async function getCustomerDataService () {
     const session = await auth();
@@ -20,14 +22,22 @@ export async function updatePersonalDataService(data: PersonalData) {
     const session = await auth();
     if (!session?.user.email) return null;
 
-    return await db.orm.public.users
+    const user = await db.orm.public.users
         .where({ id: Number(session.user.id) })
-        .select("name", "email", "phone")
+        .select("name", "email", "phone", "updatedAt")
         .update({ 
             name: data.name,
             email: data.email,
             phone: data.phone
         });
+    
+    if (user) {
+        await notifyPersonalDataChange({
+            customerName: user.name,
+            customerEmail: user.email,
+            changedAt: user.updatedAt.toString(),
+        });
+    }
 }
 
 export async function updatePasswordService (password: string) {
@@ -48,7 +58,15 @@ export async function updatePasswordService (password: string) {
     }
     const passwordHash = await bcrypt.hash(password, 12);
 
-    await db.orm.public.users
+    const user = await db.orm.public.users
         .where({ id: Number(session.user.id) })
+        .select("name", "email", "updatedAt")
         .update({ password: passwordHash });
+    if (user) {
+        await notifyPasswordChange({
+            name: user.name,
+            email: user.email,
+            changedAt: user.updatedAt.toString()
+        });
+    }
 }
