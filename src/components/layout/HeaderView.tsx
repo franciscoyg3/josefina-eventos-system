@@ -69,7 +69,7 @@ function AuthActions({
   }
 
   const dashboardHref =
-    user.role === "admin" ? "/admin/dashboard" : "/customer/profile";
+    user.role === "admin" ? "/admin/dashboard" : "/customer/calendar";
   const label = user.role === "admin" ? "Dashboard" : "Meu perfil";
 
   return (
