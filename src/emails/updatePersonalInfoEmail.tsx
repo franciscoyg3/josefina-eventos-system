@@ -1,25 +1,6 @@
 import { Button, Section, Text } from "@react-email/components";
-import { brand, EmailLayout, fonts } from "./components/emailLayout";
-
-function formatDate(date: string) {
-  const parsed = typeof date === "string" ? new Date(date) : date;
-
-  const datePart = new Intl.DateTimeFormat("pt-AO", {
-    timeZone: "Africa/Luanda",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(parsed);
-
-  const timePart = new Intl.DateTimeFormat("pt-AO", {
-    timeZone: "Africa/Luanda",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).format(parsed);
-
-  return `${datePart} às ${timePart} (WAT)`;
-}
+import { brand, EmailLayout, fonts } from "@/emails/components/emailLayout";
+import { formatDate } from "@/emails/utils/dataFormatter";
 
 export type ProfileUpdatedEmailProps = {
   data: {
@@ -75,17 +56,6 @@ export function UpdatePersonalInfoEmail ({ data: {
           {formatDate(changedAt)}.
         </Text>
 
-        <Text
-          style={{
-            fontFamily: fonts.sans,
-            fontSize: 15,
-            lineHeight: "26px",
-            color: brand.text,
-            margin: "0 0 16px",
-          }}
-        >
-          Se foste tu, não precisas de fazer nada.
-        </Text>
         <Text
           style={{
             fontFamily: fonts.sans,
