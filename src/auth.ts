@@ -1,9 +1,9 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
-import { db } from "@/prisma/db";
 import { verifyCredentials } from "@/services/auth/login";
 import { LoginSchema } from "./lib/validations/auth/login";
+import { findOrCreateGoogleUser } from "@/services/auth/googleUser";
 
 export const { auth, signIn, signOut, handlers } = NextAuth({
   session: { strategy: "jwt" },
@@ -27,14 +27,9 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
     },
     async jwt({ token, user, account, profile }) {
       if (account?.provider === "google" && profile?.email) {
-        const dbUser = await db.orm.public.users.upsert({
-          create: {
-            email: profile.email,
-            name: profile.name ?? profile.email.split("@")[0],
-            role: "customer",
-          },
-          update: {},
-          conflictOn: { email: profile.email },
+        const dbUser = await findOrCreateGoogleUser({
+          email: profile.email,
+          name: profile.name ?? profile.email.split("@")[0],
         });
         token.id = String(dbUser.id);
         token.role = dbUser.role;
