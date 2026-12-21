@@ -1,4 +1,4 @@
-import { brand, EmailLayout } from "./components/emailLayout";
+import { brand, EmailLayout } from "@/emails/components/emailLayout";
 import { Text, Button } from "@react-email/components";
 
 type WelcomeEmailProps = {
@@ -41,7 +41,7 @@ export function WelcomeEmail({ customerName, appUrl }: WelcomeEmailProps) {
       <Button
         href={appUrl}
         style={{
-          backgroundColor: brand.primary,
+          backgroundColor: brand.gold,
           color: "#ffffff",
           borderRadius: 6,
           padding: "12px 24px",
