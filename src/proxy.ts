@@ -10,14 +10,14 @@ export default auth((req) => {
     const isCustomerArea = pathname.startsWith("/customer");
     const isAuthArea = pathname.startsWith("/login") || pathname.startsWith("/register");
 
-    const home = role === "admin" ? "/admin/dashboard" : "/customer/profile";
+    const home = role === "admin" ? "/admin/dashboard" : "/customer/calendar";
 
     if ((isAdminArea || isCustomerArea) && !session) {
         return NextResponse.redirect(new URL("/login", req.nextUrl));
     }
 
     if (isAdminArea && role !== "admin") {
-        return NextResponse.redirect(new URL("/customer/profile", req.nextUrl));
+        return NextResponse.redirect(new URL("/customer/calendar", req.nextUrl));
     }
 
     if (isCustomerArea && role === "admin") {
