@@ -1,5 +1,9 @@
 import { WelcomeEmail, welcomeEmailSubject } from "@/emails/welcomeEmail";
 import { UpdatePersonalInfoEmail, profileUpdatedEmailSubject } from "@/emails/updatePersonalInfoEmail";
+import {
+  UpdatePasswordEmail,
+  passwordChangeSubject,
+} from "@/emails/updatePasswordEmail";
 import { sendEmail } from "@/lib/email";
 
 const appUrl = process.env.AUTH_URL!;
@@ -19,7 +23,7 @@ export async function notifyWelcome ({ name, email }: { name: string, email: str
     });
 }
 
-export async function notifyPersonalDataChange({
+export async function notifyPersonalDataChange ({
   customerName,
   customerEmail,
   changedAt,
@@ -31,6 +35,24 @@ export async function notifyPersonalDataChange({
       <UpdatePersonalInfoEmail
         data={{ customerName, changedAt, profileUrl }}
       />
+    ),
+  });
+}
+
+export async function notifyPasswordChange({
+  name,
+  email,
+  changedAt,
+}: {
+  name: string,
+  email: string,
+  changedAt: string,
+}) {
+  return await sendEmail({
+    to: email,
+    subject: passwordChangeSubject,
+    react: (
+      <UpdatePasswordEmail name={name} email={email} changedAt={changedAt} />
     ),
   });
 }
