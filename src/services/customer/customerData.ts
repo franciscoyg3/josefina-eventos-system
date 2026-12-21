@@ -30,13 +30,13 @@ export async function updatePersonalDataService(data: PersonalData) {
             phone: data.phone
         });
     
-        if (user) {
-            await notifyPersonalDataChange({
-                customerName: user.name,
-                customerEmail: user.email,
-                changedAt: user.updatedAt.toString(),
-            });
-        }
+    if (user) {
+        await notifyPersonalDataChange({
+            customerName: user.name,
+            customerEmail: user.email,
+            changedAt: user.updatedAt.toString(),
+        });
+    }
 }
 
 export async function updatePasswordService (password: string) {
