@@ -17,3 +17,7 @@ export function formatDate(date: string) {
 
   return `${datePart} às ${timePart} (WAT)`;
 }
+
+export function formatDateRange(start: string, end: string) {
+  return `de ${formatDate(start)} a ${formatDate(end)}`;
+}
