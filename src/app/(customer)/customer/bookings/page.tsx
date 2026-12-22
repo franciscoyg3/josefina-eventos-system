@@ -119,8 +119,11 @@ export default function Bookings() {
 
     const result = await cancelCustomerBookingAction(id);
     if (!result.success) {
-      toast.success(result.message);
+      toast.error(result.message);
+      return;
     }
+
+    toast.success(result.message);
 
     setBookings((current) =>
       current.map((b) =>
