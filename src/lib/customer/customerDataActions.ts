@@ -23,7 +23,19 @@ export async function updatePersonalDataAction (data: PersonalData) {
   if (!parsed.success) return { error: z.flattenError(parsed.error).fieldErrors }
   const updatedData = await updatePersonalDataService(parsed.data);
   
-  return { data: updatedData, success: "Informações atualizadas com sucesso!" };
+  if (!updatedData?.success) return {
+    data: null,
+    error: null,
+    success: false,
+    message: updatedData?.message
+  };
+
+  return {
+    data: updatedData.data,
+    error: null,
+    success: true,
+    message: "Informações atualizadas com sucesso!",
+  };
 }
 
 export async function updatePasswordAction (passwords: changePasswordData) {
