@@ -58,8 +58,12 @@ export default function Profile() {
     if (result.error?.phone) {
       setError("phone", { message: result.error.phone[0] });
     }
+    if (result.success) {
+      toast.success(result.message);
+    } else {
+      toast.error(result.message);
+    }
 
-    toast.success(result.success);
     if (result.data) {
       reset({
         name: result.data.name ?? "",
