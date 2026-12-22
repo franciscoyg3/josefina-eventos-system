@@ -22,7 +22,7 @@ export async function RegisterCustomerAction(
 
 export async function LoginAction (data: { email: string; password: string }) {
   try {
-    await signIn("credentials", { ...data, redirectTo: "/customer/profile" });
+    await signIn("credentials", { ...data, redirectTo: "/customer/calendar" });
   } catch (error) {
     if (error instanceof AuthError) {
       return { error: "Email ou palavra-passe incorretos" };
@@ -32,7 +32,7 @@ export async function LoginAction (data: { email: string; password: string }) {
 }
 
 export async function GoogleSignIn () {
-  await signIn("google", { redirectTo: "/customer/profile" });
+  await signIn("google", { redirectTo: "/customer/calendar" });
 }
 
 export async function LogoutAction () {

@@ -6,6 +6,7 @@ import {
   getMinEventDate,
   type BookingData,
 } from "@/lib/validations/bookings/booking";
+import { notifyCanceledBooking } from "@/services/emails/notifyUsers";
 import type { ServiceType, ServiceUnit } from "@/types/serviceType";
 
 const BILLING_TO_UNIT: Record<"perEvent" | "perGuest" | "perHour", ServiceUnit> = {
@@ -251,9 +252,23 @@ export async function cancelCustomerBookingService (bookingId: number) {
     if (!session?.user) return { success: false };
 
     const updated = await db.orm.public.bookings
-        .where({ id: bookingId, customerId: Number(session.user.id) })
-        .where((b) => b.state.in(["underReview", "awaitingPayment"]))
-        .update({ state: "canceled" });
+      .where({ id: bookingId, customerId: Number(session.user.id) })
+      .where((b) => b.state.in(["underReview", "awaitingPayment"]))
+      .select("eventName", "startAt", "endAt")
+      .update({ state: "canceled" });
 
-    return { success: updated !== null };
+    if (!updated) return { success: false };
+
+    const { name, email } = session.user;
+    if (email) {
+      await notifyCanceledBooking({
+        customerName: name ?? "cliente",
+        email,
+        bookingName: updated.eventName,
+        bookingStartDate: updated.startAt.toISOString(),
+        bookingEndDate: updated.endAt.toISOString(),
+      });
+    }
+
+    return { success: true };
 }
