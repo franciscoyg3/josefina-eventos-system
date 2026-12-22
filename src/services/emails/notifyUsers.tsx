@@ -1,13 +1,15 @@
-import { WelcomeEmail, welcomeEmailSubject } from "@/emails/welcomeEmail";
-import { UpdatePersonalInfoEmail, profileUpdatedEmailSubject } from "@/emails/updatePersonalInfoEmail";
+import { WelcomeEmail, welcomeEmailSubject } from "@/emails/templates/welcomeEmail";
+import { UpdatePersonalInfoEmail, profileUpdatedEmailSubject } from "@/emails/templates/customer/updatePersonalInfoEmail";
 import {
   UpdatePasswordEmail,
   passwordChangeSubject,
-} from "@/emails/updatePasswordEmail";
+} from "@/emails/templates/customer/updatePasswordEmail";
 import { sendEmail } from "@/lib/email";
+import { CancelBookingEmail, cancelBookingSubject } from "@/emails/templates/customer/cancelBookingEmail";
 
 const appUrl = process.env.AUTH_URL!;
 const profileUrl = process.env.AUTH_URL! + "/customer/profile";
+const bookingsUrl = process.env.AUTH_URL! + "/customer/bookings";
 
 type NotifyPersonalDataChangeProps = {
   customerName: string;
@@ -39,7 +41,7 @@ export async function notifyPersonalDataChange ({
   });
 }
 
-export async function notifyPasswordChange({
+export async function notifyPasswordChange ({
   name,
   email,
   changedAt,
@@ -53,6 +55,34 @@ export async function notifyPasswordChange({
     subject: passwordChangeSubject,
     react: (
       <UpdatePasswordEmail name={name} email={email} changedAt={changedAt} />
+    ),
+  });
+}
+
+export async function notifyCanceledBooking({
+  customerName,
+  email,
+  bookingName,
+  bookingStartDate,
+  bookingEndDate,
+}: {
+  customerName: string;
+  email: string;
+  bookingName: string;
+  bookingStartDate: string;
+  bookingEndDate: string;
+}) {
+  return await sendEmail({
+    to: email,
+    subject: cancelBookingSubject,
+    react: (
+      <CancelBookingEmail
+        customerName={customerName}
+        bookingName={bookingName}
+        bookingStartDate={bookingStartDate}
+        bookingEndDate={bookingEndDate}
+        bookingsUrl={bookingsUrl}
+      />
     ),
   });
 }
