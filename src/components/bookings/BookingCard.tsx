@@ -180,7 +180,7 @@ export function BookingCard({
       <CardContent className="space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 space-y-1">
-            <h2 className="font-serif text-xl">{booking.eventType}</h2>
+            <h2 className="font-serif text-xl">{booking.eventName} - ({booking.eventType})</h2>
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
               <CalendarDays className="size-4 shrink-0" aria-hidden />
               <span className="first-letter:uppercase">
