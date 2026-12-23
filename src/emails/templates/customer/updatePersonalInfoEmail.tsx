@@ -19,7 +19,7 @@ export function UpdatePersonalInfoEmail ({ data: {
   profileUrl,
 }}: ProfileUpdatedEmailProps) {
     return (
-      <EmailLayout preview="As suas informações pessoais foram alteradas.">
+      <EmailLayout preview="As tuas informações pessoais foram alteradas.">
         <Text
           style={{
             fontSize: 16,
