@@ -12,7 +12,7 @@ export function WelcomeEmail({ customerName, appUrl }: WelcomeEmailProps) {
   const text = { color: brand.text, fontSize: 15, lineHeight: "24px" };
 
   return (
-    <EmailLayout preview="A sua conta foi criada com sucesso!">
+    <EmailLayout preview="A tua conta foi criada com sucesso!">
       <Text
         style={{
           color: brand.text,
