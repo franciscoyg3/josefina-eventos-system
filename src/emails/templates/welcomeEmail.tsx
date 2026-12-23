@@ -12,7 +12,7 @@ export function WelcomeEmail({ customerName, appUrl }: WelcomeEmailProps) {
   const text = { color: brand.text, fontSize: 15, lineHeight: "24px" };
 
   return (
-    <EmailLayout preview="A tua conta foi criada com sucesso!">
+    <EmailLayout preview="A sua conta foi criada com sucesso.">
       <Text
         style={{
           color: brand.text,
@@ -24,16 +24,16 @@ export function WelcomeEmail({ customerName, appUrl }: WelcomeEmailProps) {
         Bem-vindo(a), {customerName}
       </Text>
       <Text style={text}>
-        A tua conta na Josefina Eventos foi criada com sucesso. A partir de
-        agora podes reservar o nosso salão para o teu próximo evento de forma
+        A sua conta na Josefina Eventos foi criada com sucesso. A partir de
+        agora pode reservar o nosso salão para o seu próximo evento de forma
         simples e rápida.
       </Text>
-      <Text style={text}>Com a tua conta, podes:</Text>
+      <Text style={text}>Com a sua conta, pode:</Text>
       <Text style={{ ...text, margin: "0 0 4px" }}>
         • Consultar as datas disponíveis
       </Text>
       <Text style={{ ...text, margin: "0 0 4px" }}>
-        • Fazer o teu pedido de reserva
+        • Fazer o seu pedido de reserva
       </Text>
       <Text style={{ ...text, margin: "0 0 20px" }}>
         • Acompanhar o estado de cada pedido
@@ -54,7 +54,7 @@ export function WelcomeEmail({ customerName, appUrl }: WelcomeEmailProps) {
       </Button>
 
       <Text style={{ ...text, marginTop: 24 }}>
-        Se tiveres alguma dúvida, é só responder a este email.
+        Caso tenha alguma dúvida, basta responder a este email.
       </Text>
     </EmailLayout>
   );
