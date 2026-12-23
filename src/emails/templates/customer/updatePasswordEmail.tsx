@@ -4,7 +4,7 @@ import { brand, fonts } from "@/emails/components/emailLayout";
 import { formatDate } from "@/emails/utils/dataFormatter";
 
 export const passwordChangeSubject =
-  "A tua palavra-passe foi alterada — Josefina Eventos";
+  "A sua palavra-passe foi alterada — Josefina Eventos";
 
 export function UpdatePasswordEmail({
   name,
@@ -16,7 +16,7 @@ export function UpdatePasswordEmail({
   changedAt: string;
 }) {
   return (
-    <EmailLayout preview="A palavra-passe da tua conta na Josefina Eventos foi alterada.">
+    <EmailLayout preview="A palavra-passe da sua conta na Josefina Eventos foi alterada.">
       <Text
         style={{
           fontSize: 16,
@@ -50,7 +50,7 @@ export function UpdatePasswordEmail({
           margin: "0 0 16px",
         }}
       >
-        A palavra-passe da tua conta na Josefina Eventos ({email}) foi alterada
+        A palavra-passe da sua conta na Josefina Eventos ({email}) foi alterada
         em {formatDate(changedAt)}.
       </Text>
 
@@ -63,8 +63,8 @@ export function UpdatePasswordEmail({
           margin: "0 0 16px",
         }}
       >
-        Se não reconheces esta alteração, recomendamos que redefinas a tua
-        palavra-passe de imediato e nos contactes em {brand.email}.
+        Se não reconhece esta alteração, recomendamos que redefina a sua
+        palavra-passe de imediato e nos contacte através de {brand.email}.
       </Text>
     </EmailLayout>
   );

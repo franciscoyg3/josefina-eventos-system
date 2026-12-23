@@ -106,8 +106,8 @@ export function EmailLayout({ preview, children }: EmailLayoutProps) {
               {brand.email} · {brand.phone}
             </Text>
             <Text style={{ ...footerText, fontSize: 11, margin: "16px 0 0" }}>
-              © {new Date().getFullYear()} {brand.name}. Recebeste este email
-              porque tens uma conta na nossa plataforma.
+              © {new Date().getFullYear()} {brand.name}. Recebeu este email
+              porque tem uma conta na nossa plataforma.
             </Text>
           </Section>
         </Container>

@@ -54,8 +54,8 @@ export function CancelBookingEmail({
           margin: "0 0 16px",
         }}
       >
-        Confirmamos que cancelaste a reserva <strong>{bookingName}</strong>,
-        marcada <strong>{formatDateRange(bookingStartDate, bookingEndDate)}</strong>,
+        Confirmamos o cancelamento da reserva <strong>{bookingName}</strong>,
+        agendada para <strong>{formatDateRange(bookingStartDate, bookingEndDate)}</strong>,
         na Josefina Eventos.
       </Text>
 
@@ -80,8 +80,8 @@ export function CancelBookingEmail({
           margin: "0 0 16px",
         }}
       >
-        Se precisares de agendar um novo evento ou tiveres alguma dúvida, entre
-        em contato em {brand.email}.
+        Se precisar de agendar um novo evento ou tiver alguma dúvida, entre em
+        contacto através de {brand.email}.
       </Text>
 
       <Section style={{ textAlign: "center", margin: "28px 0 8px" }}>

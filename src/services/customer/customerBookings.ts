@@ -8,6 +8,7 @@ import {
 } from "@/lib/validations/bookings/booking";
 import { notifyCanceledBooking } from "@/services/emails/notifyUsers";
 import type { ServiceType, ServiceUnit } from "@/types/serviceType";
+import { notifyBookingCreation } from "@/services/emails/notifyUsers";
 
 const BILLING_TO_UNIT: Record<"perEvent" | "perGuest" | "perHour", ServiceUnit> = {
   perEvent: "event",
@@ -172,6 +173,15 @@ export async function createNewBookingService(
 
     return created;
   });
+
+  if (session.user.name && session.user.email) {
+    await notifyBookingCreation({
+      customerName: session.user.name,
+      email: session.user.email,
+      bookingName: booking.eventName,
+      requestedAt: booking.createdAt.toISOString(),
+    });
+  }
 
   return { success: true, bookingId: booking.id };
 }

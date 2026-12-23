@@ -11,7 +11,7 @@ export type ProfileUpdatedEmailProps = {
 };
 
 export const profileUpdatedEmailSubject =
-  "Os teus dados pessoais foram alterados";
+  "Os seus dados pessoais foram alterados";
 
 export function UpdatePersonalInfoEmail ({ data: {
   customerName,
@@ -52,7 +52,7 @@ export function UpdatePersonalInfoEmail ({ data: {
             margin: "0 0 16px",
           }}
         >
-          Os dados pessoais da tua conta na Josefina Eventos foram alterados em{" "}
+          Os dados pessoais da sua conta na Josefina Eventos foram alterados em{" "}
           {formatDate(changedAt)}.
         </Text>
 
@@ -65,8 +65,8 @@ export function UpdatePersonalInfoEmail ({ data: {
             margin: "0 0 16px",
           }}
         >
-          Se não reconheces esta alteração, protege a tua conta e contacta-nos
-          em {brand.email}.
+          Se não reconhece esta alteração, proteja a sua conta e contacte-nos
+          através de {brand.email}.
         </Text>
 
         <Section style={{ textAlign: "center", margin: "28px 0 8px" }}>

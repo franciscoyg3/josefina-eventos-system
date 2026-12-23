@@ -4,6 +4,10 @@ import {
   UpdatePasswordEmail,
   passwordChangeSubject,
 } from "@/emails/templates/customer/updatePasswordEmail";
+import {
+  BookingRequestEmail,
+  bookingRequestSubject,
+} from "@/emails/templates/customer/bookingRequestEmail";
 import { sendEmail } from "@/lib/email";
 import { CancelBookingEmail, cancelBookingSubject } from "@/emails/templates/customer/cancelBookingEmail";
 
@@ -85,4 +89,22 @@ export async function notifyCanceledBooking({
       />
     ),
   });
+}
+
+export async function notifyBookingCreation ({
+  customerName,
+  email,
+  bookingName,
+  requestedAt
+}: {
+  customerName: string,
+  email: string,
+  bookingName: string,
+  requestedAt: string,
+}) {
+  return await sendEmail({
+    to: email,
+    subject: bookingRequestSubject,
+    react: <BookingRequestEmail customerName={customerName} bookingName={bookingName} requestedAt={requestedAt} bookingsUrl={bookingsUrl} />,
+  })
 }
