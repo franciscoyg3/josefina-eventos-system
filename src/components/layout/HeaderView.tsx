@@ -20,14 +20,15 @@ const navLinks = [
   { label: "Reservas", href: "/reservations" },
 ];
 
+type Role = "customer" | "admin";
+
 type HeaderViewProps = {
-  user: HeaderUser;
-  spotName: string;
+  user: HeaderUser
 };
 
 type HeaderUser = {
   name: string | null;
-  role: "customer" | "admin";
+  role: Role;
 } | null;
 
 function AuthActions({
@@ -91,7 +92,7 @@ function AuthActions({
   );
 }
 
-export default function HeaderView({ user, spotName }: HeaderViewProps) {
+export default function HeaderView({ user }: HeaderViewProps) {
   const pathname = usePathname();
 
   const isActive = (href: string) =>
@@ -101,7 +102,7 @@ export default function HeaderView({ user, spotName }: HeaderViewProps) {
     <header className="w-full bg-background">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6">
         <Link href="/" className="font-serif text-2xl text-[#8a7226]">
-          {spotName}
+          Josefina Eventos
         </Link>
 
         <nav
@@ -150,7 +151,7 @@ export default function HeaderView({ user, spotName }: HeaderViewProps) {
           <SheetContent side="right" className="w-72">
             <SheetHeader>
               <SheetTitle className="font-serif text-2xl font-normal text-[#8a7226]">
-                {spotName}
+                Josefina Eventos
               </SheetTitle>
             </SheetHeader>
 
