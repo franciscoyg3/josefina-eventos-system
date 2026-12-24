@@ -4,7 +4,14 @@ import { useState } from "react";
 import Image from "next/image";
 import { Expand } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import type { GalleryImage } from "@/types/galleryImageType";
+
+type GalleryCategory = "Casamentos" | "Festas" | "Catering";
+
+type GalleryImage = {
+  src: string;
+  alt: string;
+  category: GalleryCategory;
+};
 
 export default function Gallery({ images }: { images: GalleryImage[] }) {
   const [active, setActive] = useState<GalleryImage | null>(null);
