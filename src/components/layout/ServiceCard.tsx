@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { Cormorant_Garamond } from "next/font/google";
-import type { ServiceCardProps } from "@/types/ServiceCardPropsType";
+import type { ServiceCardProps } from "@/types/serviceCardPropsType";
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
