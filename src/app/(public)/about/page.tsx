@@ -1,4 +1,3 @@
-import type { GalleryImage } from "@/types/galleryImageType";
 import * as motion from "motion/react-client";
 import type { Variants } from "motion/react"; 
 import { Cormorant_Garamond } from "next/font/google";
@@ -19,6 +18,14 @@ const container: Variants = {
 const item: Variants = {
   hidden: { opacity: 0, y: 30 },
   show: { opacity: 1, y: 0, transition: { duration: 0.8, ease: "easeOut" } },
+};
+
+type GalleryCategory = "Casamentos" | "Festas" | "Catering";
+
+type GalleryImage = {
+  src: string;
+  alt: string;
+  category: GalleryCategory;
 };
 
 export default function AboutPage () {
