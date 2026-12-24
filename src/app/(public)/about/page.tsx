@@ -1,7 +1,6 @@
-"use client";
-
 import type { GalleryImage } from "@/types/galleryImageType";
-import { motion, type Variants } from "motion/react";
+import * as motion from "motion/react-client";
+import type { Variants } from "motion/react"; 
 import { Cormorant_Garamond } from "next/font/google";
 import Image from "next/image";
 import Hero from "@/components/layout/Hero";
