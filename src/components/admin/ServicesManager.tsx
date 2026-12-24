@@ -123,6 +123,10 @@ export default function ServicesManager({
   };
 
   const toggleActive = async (service: AdminService) => {
+    if (service.category === "PRINCIPAL" && service.active) {
+      return;
+    }
+
     const nextActive = !service.active;
     setPendingId(service.id);
     setServices((list) =>
@@ -242,7 +246,15 @@ export default function ServicesManager({
                     <button
                       type="button"
                       role="switch"
-                      disabled={isBusy}
+                      disabled={
+                        isBusy ||
+                        (service.category === "PRINCIPAL" && service.active)
+                      }
+                      title={
+                        service.category === "PRINCIPAL" && service.active
+                          ? "Serviços principais não podem ser marcados como indisponíveis."
+                          : undefined
+                      }
                       aria-checked={service.active}
                       aria-label={`${service.name}: ${service.active ? "disponível" : "indisponível"}`}
                       onClick={() => toggleActive(service)}

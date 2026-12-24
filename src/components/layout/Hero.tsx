@@ -1,9 +1,15 @@
-"use client";
-
-import { HeroProps } from "@/types/heroPropsType";
 import { Cormorant_Garamond } from "next/font/google";
-import { motion, type Variants } from "motion/react";
+import * as motion from "motion/react-client";
+import type { Variants } from "motion/react"; 
 import Image from "next/image";
+
+type HeroProps = {
+  title: string;
+  description?: string;
+  srcVideo?: string;
+  srcImg: string;
+  variant?: string;
+}
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],

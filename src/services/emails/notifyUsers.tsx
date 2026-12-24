@@ -10,10 +10,40 @@ import {
 } from "@/emails/templates/customer/bookingRequestEmail";
 import { sendEmail } from "@/lib/email";
 import { CancelBookingEmail, cancelBookingSubject } from "@/emails/templates/customer/cancelBookingEmail";
+import {
+  CreatedServiceEmail,
+  createdServiceSubject,
+} from "@/emails/templates/admin/createdServiceEmail";
+import {
+  AcceptedBookingEmail,
+  acceptedBookingSubject,
+} from "@/emails/templates/admin/acceptedBookingEmail";
+import {
+  RefusedBookingEmail,
+  refusedBookingSubject,
+} from "@/emails/templates/admin/refusedBookingEmail";
+import {
+  DeletedServiceEmail,
+  deletedServiceSubject,
+} from "@/emails/templates/admin/deletedServiceEmail";
+import {
+  UnavailableServiceEmail,
+  unavailableServiceSubject,
+} from "@/emails/templates/admin/unavailableServiceEmail";
+import {
+  NewBookingRequestEmail,
+  newBookingRequestSubject,
+} from "@/emails/templates/admin/newBookingRequestEmail";
+import {
+  AvailableServiceEmail,
+  availableServiceSubject,
+} from "@/emails/templates/admin/availableServiceEmail";
 
 const appUrl = process.env.AUTH_URL!;
 const profileUrl = process.env.AUTH_URL! + "/customer/profile";
 const bookingsUrl = process.env.AUTH_URL! + "/customer/bookings";
+const adminServicesUrl = process.env.AUTH_URL! + "/admin/services";
+const adminReservationsUrl = process.env.AUTH_URL! + "/admin/reservations";
 
 type NotifyPersonalDataChangeProps = {
   customerName: string;
@@ -107,4 +137,203 @@ export async function notifyBookingCreation ({
     subject: bookingRequestSubject,
     react: <BookingRequestEmail customerName={customerName} bookingName={bookingName} requestedAt={requestedAt} bookingsUrl={bookingsUrl} />,
   })
+}
+
+export async function notifyCreatedService({
+  adminName,
+  email,
+  serviceName,
+  servicePrice,
+  createdAt,
+}: {
+  adminName: string;
+  email: string;
+  serviceName: string;
+  servicePrice: number;
+  createdAt: string;
+}) {
+  return await sendEmail({
+    to: email,
+    subject: createdServiceSubject,
+    react: (
+      <CreatedServiceEmail
+        adminName={adminName}
+        serviceName={serviceName}
+        servicePrice={servicePrice}
+        createdAt={createdAt}
+        servicesUrl={adminServicesUrl}
+      />
+    ),
+  });
+}
+
+export async function notifyAcceptedBooking({
+  adminName,
+  email,
+  bookingName,
+  bookingStartDate,
+  bookingEndDate,
+}: {
+  adminName: string;
+  email: string;
+  bookingName: string;
+  bookingStartDate: string;
+  bookingEndDate: string;
+}) {
+  return await sendEmail({
+    to: email,
+    subject: acceptedBookingSubject,
+    react: (
+      <AcceptedBookingEmail
+        adminName={adminName}
+        bookingName={bookingName}
+        bookingStartDate={bookingStartDate}
+        bookingEndDate={bookingEndDate}
+        reservationsUrl={adminReservationsUrl}
+      />
+    ),
+  });
+}
+
+export async function notifyAvailableService({
+  adminName,
+  email,
+  serviceName,
+  servicePrice,
+  updatedAt,
+}: {
+  adminName: string;
+  email: string;
+  serviceName: string;
+  servicePrice: number;
+  updatedAt: string;
+}) {
+  return await sendEmail({
+    to: email,
+    subject: availableServiceSubject,
+    react: (
+      <AvailableServiceEmail
+        adminName={adminName}
+        serviceName={serviceName}
+        servicePrice={servicePrice}
+        updatedAt={updatedAt}
+        servicesUrl={adminServicesUrl}
+      />
+    ),
+  });
+}
+
+export async function notifyRefusedBooking({
+  adminName,
+  email,
+  bookingName,
+  reason,
+  refusedAt,
+}: {
+  adminName: string;
+  email: string;
+  bookingName: string;
+  reason: string;
+  refusedAt: string;
+}) {
+  return await sendEmail({
+    to: email,
+    subject: refusedBookingSubject,
+    react: (
+      <RefusedBookingEmail
+        adminName={adminName}
+        bookingName={bookingName}
+        reason={reason}
+        refusedAt={refusedAt}
+        reservationsUrl={adminReservationsUrl}
+      />
+    ),
+  });
+}
+
+export async function notifyDeletedService({
+  adminName,
+  email,
+  serviceName,
+  servicePrice,
+  deletedAt,
+}: {
+  adminName: string;
+  email: string;
+  serviceName: string;
+  servicePrice: number;
+  deletedAt: string;
+}) {
+  return await sendEmail({
+    to: email,
+    subject: deletedServiceSubject,
+    react: (
+      <DeletedServiceEmail
+        adminName={adminName}
+        serviceName={serviceName}
+        servicePrice={servicePrice}
+        deletedAt={deletedAt}
+        servicesUrl={adminServicesUrl}
+      />
+    ),
+  });
+}
+
+export async function notifyUnavailableService({
+  adminName,
+  email,
+  serviceName,
+  servicePrice,
+  updatedAt,
+}: {
+  adminName: string;
+  email: string;
+  serviceName: string;
+  servicePrice: number;
+  updatedAt: string;
+}) {
+  return await sendEmail({
+    to: email,
+    subject: unavailableServiceSubject,
+    react: (
+      <UnavailableServiceEmail
+        adminName={adminName}
+        serviceName={serviceName}
+        servicePrice={servicePrice}
+        updatedAt={updatedAt}
+        servicesUrl={adminServicesUrl}
+      />
+    ),
+  });
+}
+
+export async function notifyNewBookingRequest({
+  adminName,
+  email,
+  customerName,
+  bookingName,
+  bookingStartDate,
+  bookingEndDate,
+}: {
+  adminName: string;
+  email: string;
+  customerName: string;
+  bookingName: string;
+  bookingStartDate: string;
+  bookingEndDate: string;
+}) {
+  return await sendEmail({
+    to: email,
+    subject: newBookingRequestSubject,
+    react: (
+      <NewBookingRequestEmail
+        adminName={adminName}
+        customerName={customerName}
+        bookingName={bookingName}
+        bookingStartDate={bookingStartDate}
+        bookingEndDate={bookingEndDate}
+        reservationsUrl={adminReservationsUrl}
+      />
+    ),
+  });
 }

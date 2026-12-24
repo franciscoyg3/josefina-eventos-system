@@ -24,6 +24,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { CalendarIcon } from "lucide-react";
 import { pt } from "react-day-picker/locale";
+import type { ServiceType, ServiceUnit } from "@/types/serviceType";
 
 
 const card = "rounded-xl border bg-card p-6";
@@ -31,17 +32,6 @@ const labelClass = "text-xs text-muted-foreground";
 const inputClass = "h-11 focus-visible:border-[#a68f2e] focus-visible:ring-[#a68f2e]/30";
 const controlClass =
     "w-full rounded-md border bg-background px-3 text-sm focus-visible:border-[#a68f2e] focus-visible:ring-[3px] focus-visible:ring-[#a68f2e]/30";
-
-type ServiceUnit = "event" | "hour" | "guest";
-
-type ServiceType = {
-  id: string;
-  name: string;
-  description: string;
-  price: number;
-  unit: ServiceUnit;
-  isMain: boolean;
-};
 
 const fallbackServices: ServiceType[] = [
     {

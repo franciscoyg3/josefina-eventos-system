@@ -6,9 +6,22 @@ import {
   getMinEventDate,
   type BookingData,
 } from "@/lib/validations/bookings/booking";
-import { notifyCanceledBooking } from "@/services/emails/notifyUsers";
-import type { ServiceType, ServiceUnit } from "@/types/serviceType";
-import { notifyBookingCreation } from "@/services/emails/notifyUsers";
+import {
+  notifyBookingCreation,
+  notifyCanceledBooking,
+  notifyNewBookingRequest,
+} from "@/services/emails/notifyUsers";
+
+type ServiceUnit = "event" | "hour" | "guest";
+
+type ServiceType = {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  unit: ServiceUnit;
+  isMain: boolean;
+};
 
 const BILLING_TO_UNIT: Record<"perEvent" | "perGuest" | "perHour", ServiceUnit> = {
   perEvent: "event",
@@ -182,6 +195,26 @@ export async function createNewBookingService(
       requestedAt: booking.createdAt.toISOString(),
     });
   }
+
+  const admins = await db.orm.public.users
+    .where({ role: "admin" })
+    .select("name", "email")
+    .all();
+
+  await Promise.all(
+    admins
+      .filter((admin) => Boolean(admin.email))
+      .map((admin) =>
+        notifyNewBookingRequest({
+          adminName: admin.name ?? "Administrador",
+          email: admin.email,
+          customerName: session.user.name ?? "Cliente",
+          bookingName: booking.eventName,
+          bookingStartDate: booking.startAt.toISOString(),
+          bookingEndDate: booking.endAt.toISOString(),
+        }),
+      ),
+  );
 
   return { success: true, bookingId: booking.id };
 }

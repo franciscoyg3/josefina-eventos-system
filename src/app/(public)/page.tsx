@@ -12,13 +12,8 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
+import type { ServiceCardProps } from "@/types/serviceCardPropsType";
 
-type ServiceCardProps = {
-  src: string;
-  alt: string;
-  title: string;
-  description: string;
-};
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
