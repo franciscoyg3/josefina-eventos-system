@@ -3,6 +3,12 @@ import { auth } from "@/auth";
 import { db } from "@/prisma/db";
 import type { ServiceData } from "@/lib/validations/admin/services/services";
 import type { AdminService } from "@/types/adminTypes";
+import {
+  notifyAvailableService,
+  notifyCreatedService,
+  notifyDeletedService,
+  notifyUnavailableService,
+} from "@/services/emails/notifyUsers";
 
 const BILLING_LABELS: Record<"perEvent" | "perGuest" | "perHour", string> = {
   perEvent: "por evento",
@@ -78,6 +84,16 @@ export async function createAdminServiceService(
     description: data.description,
   });
 
+  if (admin.email) {
+    await notifyCreatedService({
+      adminName: admin.name ?? "Administrador",
+      email: admin.email,
+      serviceName: created.name,
+      servicePrice: Number(created.price),
+      createdAt: created.createdAt.toISOString(),
+    });
+  }
+
   return { service: mapServiceRow(created) };
 }
 
@@ -126,12 +142,44 @@ export async function setAdminServiceStateService(
     return { error: "Sessão expirada ou sem permissão de administrador." };
   }
 
+  if (!active) {
+    const existing = await db.orm.public.services
+      .where({ id })
+      .select("id", "category")
+      .first();
+
+    if (!existing) {
+      return { error: "Serviço não encontrado." };
+    }
+
+    if (existing.category === "main") {
+      return {
+        error: "Serviços principais não podem ser marcados como indisponíveis.",
+      };
+    }
+  }
+
   const updated = await db.orm.public.services
     .where({ id })
     .update({ state: active ? "available" : "unavailable" });
 
   if (!updated) {
     return { error: "Serviço não encontrado." };
+  }
+
+  if (admin.email) {
+    const payload = {
+      adminName: admin.name ?? "Administrador",
+      email: admin.email,
+      serviceName: updated.name,
+      servicePrice: Number(updated.price),
+      updatedAt: new Date().toISOString(),
+    };
+    if (active) {
+      await notifyAvailableService(payload);
+    } else {
+      await notifyUnavailableService(payload);
+    }
   }
 
   return { service: mapServiceRow(updated) };
@@ -160,6 +208,16 @@ export async function deleteAdminServiceService(
   const deleted = await db.orm.public.services.where({ id }).delete();
   if (!deleted) {
     return { error: "Serviço não encontrado." };
+  }
+
+  if (admin.email) {
+    await notifyDeletedService({
+      adminName: admin.name ?? "Administrador",
+      email: admin.email,
+      serviceName: deleted.name,
+      servicePrice: Number(deleted.price),
+      deletedAt: new Date().toISOString(),
+    });
   }
 
   return { success: true };
