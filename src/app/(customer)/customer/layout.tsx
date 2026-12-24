@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import AppSidebar from "@/components/layout/AppSidebar";
 import type { Metadata } from "next";
-import type { LinksType } from "@/types/appSidebarPropsType";
 import NewBookingButton from "@/components/bookings/NewBookingButton";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -22,6 +21,13 @@ export const metadata: Metadata = {
     default: "Área do Cliente",
     template: "Área do Cliente - %s",
   },
+};
+
+type LinksType = {
+  title: string;
+  href: string;
+  icon: React.ReactNode;
+  exact?: boolean;
 };
 
 const customerLinks: LinksType[] = [

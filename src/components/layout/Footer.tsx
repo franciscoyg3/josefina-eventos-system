@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { FooterSkeleton } from "./FooterSkeleton";
-import { cacheLife, cacheTag } from "next/cache";
-import { db } from "@/prisma/db";
+import { cacheLife } from "next/cache";
+
+const email = process.env.PLACE_EMAIL!;
+const phone = process.env.PLACE_PHONE!;
+const address = process.env.PLACE_ADDRESS!;
 
 const navLinks = [
     { label: "Início", href: "/" },
@@ -11,28 +13,9 @@ const navLinks = [
     { label: "Reservas", href: "/reservations" },
 ];
 
-async function getSettingsInfo() {
-  "use cache";
-  cacheLife("days");
-  cacheTag("placeSettings");
-
-  const res = await db.orm.public.placeSettings
-    .where({ id: 1 })
-    .select("name", "email", "phone", "address")
-    .first();
-
-  if (!res) throw new Error("placeSettings (id: 1) não encontrado");
-  return res;
-}
-
 export default async function Footer() {
   "use cache";
   cacheLife("days");
-  cacheTag("placeSettings");
-  const placeSettings = await getSettingsInfo();
-
-  if (!placeSettings) return <FooterSkeleton />;
-  const { name, email, phone, address } = placeSettings;
 
   return (
     <footer className="bg-background">
@@ -41,7 +24,7 @@ export default async function Footer() {
         <div className="flex flex-col justify-between gap-8">
           <div className="space-y-4">
             <h2 className="font-serif text-2xl text-[#8a7226]">
-              {name}
+              Josefina Eventos
             </h2>
             <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
               Onde a elegância encontra a perfeição. O seu parceiro de confiança
@@ -50,7 +33,7 @@ export default async function Footer() {
           </div>
 
           <p className="max-w-xs text-xs text-muted-foreground/80">
-            © {new Date().getFullYear()} {name}. Desenvolvido por
+            © {new Date().getFullYear()} Josefina Eventos. Desenvolvido por
             Cláudio Francisco.
           </p>
         </div>

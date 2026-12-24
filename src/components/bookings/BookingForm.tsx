@@ -18,7 +18,6 @@ import {
     toISO,
     toLabel,
 } from "@/lib/validations/bookings/booking";
-import type { ServiceType, ServiceUnit } from "@/types/serviceType";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, Controller } from "react-hook-form";
 import { Calendar } from "@/components/ui/calendar";
@@ -32,6 +31,17 @@ const labelClass = "text-xs text-muted-foreground";
 const inputClass = "h-11 focus-visible:border-[#a68f2e] focus-visible:ring-[#a68f2e]/30";
 const controlClass =
     "w-full rounded-md border bg-background px-3 text-sm focus-visible:border-[#a68f2e] focus-visible:ring-[3px] focus-visible:ring-[#a68f2e]/30";
+
+type ServiceUnit = "event" | "hour" | "guest";
+
+type ServiceType = {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  unit: ServiceUnit;
+  isMain: boolean;
+};
 
 const fallbackServices: ServiceType[] = [
     {
