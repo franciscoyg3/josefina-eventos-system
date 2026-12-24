@@ -2,6 +2,10 @@ import "server-only";
 import { auth } from "@/auth";
 import { db } from "@/prisma/db";
 import type { AdminBooking, BookingStatus } from "@/types/adminTypes";
+import {
+  notifyAcceptedBooking,
+  notifyRefusedBooking,
+} from "@/services/emails/notifyUsers";
 
 const BOOKING_STATE_MAP: Record<
   | "underReview"
@@ -147,6 +151,16 @@ export async function acceptAdminBookingService(
     return { error: "Não foi possível aceitar o pedido." };
   }
 
+  if (session.user.email) {
+    await notifyAcceptedBooking({
+      adminName: session.user.name ?? "Administrador",
+      email: session.user.email,
+      bookingName: updated.eventName,
+      bookingStartDate: updated.startAt.toISOString(),
+      bookingEndDate: updated.endAt.toISOString(),
+    });
+  }
+
   return { deadline: expiresAt.toISOString() };
 }
 
@@ -170,6 +184,16 @@ export async function rejectAdminBookingService(
 
   if (!updated) {
     return { error: "Pedido não encontrado ou já processado." };
+  }
+
+  if (session.user.email) {
+    await notifyRefusedBooking({
+      adminName: session.user.name ?? "Administrador",
+      email: session.user.email,
+      bookingName: updated.eventName,
+      reason: rejectionReason,
+      refusedAt: updated.updatedAt.toISOString(),
+    });
   }
 
   return { success: true };
