@@ -5,7 +5,6 @@ import type { Variants } from "motion/react";
 import Link from "next/link";
 import ServiceCard from "@/components/layout/ServiceCard";
 import Hero from "@/components/layout/Hero";
-import type { ServiceCardProps } from "@/types/ServiceCardPropsType";
 import {
   Carousel,
   CarouselContent,
@@ -14,6 +13,12 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 
+type ServiceCardProps = {
+  src: string;
+  alt: string;
+  title: string;
+  description: string;
+};
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
