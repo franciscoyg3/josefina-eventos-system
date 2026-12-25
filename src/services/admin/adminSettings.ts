@@ -1,15 +1,10 @@
 import "server-only";
 import { auth } from "@/auth";
 import { db } from "@/prisma/db";
-import { updateTag } from "next/cache";
 import type { PlaceInfoData } from "@/lib/validations/admin/settings/placeInfo";
 
 export const DEFAULT_PLACE_SETTINGS: PlaceInfoData = {
-  name: "Josefina Eventos",
   maxCapacity: 200,
-  email: "geral@josefina.ao",
-  phone: "+244 942006034",
-  address: "Rua da Dona Chepa, Benfica, Luanda",
   minNoticeHours: 48,
   reviewDeadlineHours: 24,
   paymentDeadlineHours: 24,
@@ -22,11 +17,8 @@ export async function getAdminSettingsService(): Promise<PlaceInfoData> {
   }
 
   const row = await db.orm.public.placeSettings
+    .where({ id: 1 })
     .select(
-      "name",
-      "email",
-      "phone",
-      "address",
       "maxCapacity",
       "minNoticeHours",
       "reviewDeadlineHours",
@@ -42,40 +34,28 @@ export async function updateAdminSettingsService(
 ): Promise<{ settings: PlaceInfoData } | { error: string }> {
   const session = await auth();
   if (!session?.user || session.user.role !== "admin") {
-    throw new Error("Sem permissão de administrador.");
+    return { error: "Sem permissão de administrador." };
   }
 
-  const existing = await db.orm.public.placeSettings.select("id").first();
-
   const payload = {
-    name: data.name,
-    email: data.email,
-    phone: data.phone,
-    address: data.address,
     maxCapacity: data.maxCapacity,
     minNoticeHours: data.minNoticeHours,
     reviewDeadlineHours: data.reviewDeadlineHours,
     paymentDeadlineHours: data.paymentDeadlineHours,
   };
 
-  const saved = existing
-    ? await db.orm.public.placeSettings
-        .where({ id: existing.id })
-        .update(payload)
-    : await db.orm.public.placeSettings.create(payload);
+  const saved = await db.orm.public.placeSettings.upsert({
+    create: { id: 1, ...payload },
+    update: payload,
+    conflictOn: { id: 1 },
+  });
 
   if (!saved) {
     return { error: "Não foi possível guardar as definições." };
   }
 
-  updateTag("placeSettings");
-
   return {
     settings: {
-      name: saved.name,
-      email: saved.email,
-      phone: saved.phone,
-      address: saved.address,
       maxCapacity: saved.maxCapacity,
       minNoticeHours: saved.minNoticeHours,
       reviewDeadlineHours: saved.reviewDeadlineHours,
