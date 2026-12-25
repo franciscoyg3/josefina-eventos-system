@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'ecefdd1a8dc089e081b8a3d3c10602bc6c0fcab9cd0788fd04fd239873887475'>;
+  StorageHashBase<'a284083a294a7c19b49c32dd868e7388d61448cd5d111d23a17aeadcc91ea1f7'>;
 export type ExecutionHash =
   ExecutionHashBase<'ef9798bc785f69d248949ceb871ef5c9601b97c34a1bcbfdab9580e0da45baf6'>;
 export type ProfileHash =
@@ -430,14 +430,10 @@ export namespace Models {
     readonly [RelationKeys]?: 'booking';
   };
   export type public_placeSettings = {
-    address: FieldOutputTypes['public']['placeSettings']['address'];
-    email: FieldOutputTypes['public']['placeSettings']['email'];
     id: FieldOutputTypes['public']['placeSettings']['id'];
     maxCapacity: FieldOutputTypes['public']['placeSettings']['maxCapacity'];
     minNoticeHours: FieldOutputTypes['public']['placeSettings']['minNoticeHours'];
-    name: FieldOutputTypes['public']['placeSettings']['name'];
     paymentDeadlineHours: FieldOutputTypes['public']['placeSettings']['paymentDeadlineHours'];
-    phone: FieldOutputTypes['public']['placeSettings']['phone'];
     reviewDeadlineHours: FieldOutputTypes['public']['placeSettings']['reviewDeadlineHours'];
     updatedAt: FieldOutputTypes['public']['placeSettings']['updatedAt'];
     readonly [RelationKeys]?: never;
@@ -895,18 +891,6 @@ type ContractBase = Omit<
             };
             readonly placeSettings: {
               columns: {
-                readonly address: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly email: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
                 readonly id: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -929,21 +913,9 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly name: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
                 readonly paymentDeadlineHours: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly phone: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -1527,14 +1499,6 @@ type ContractBase = Omit<
           };
           readonly placeSettings: {
             readonly fields: {
-              readonly address: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly email: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -1547,17 +1511,9 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
-              readonly name: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
               readonly paymentDeadlineHours: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly phone: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly reviewDeadlineHours: {
                 readonly nullable: false;
@@ -1577,14 +1533,10 @@ type ContractBase = Omit<
               readonly table: 'placeSettings';
               readonly namespaceId: 'public';
               readonly fields: {
-                readonly address: { readonly column: 'address' };
-                readonly email: { readonly column: 'email' };
                 readonly id: { readonly column: 'id' };
                 readonly maxCapacity: { readonly column: 'maxCapacity' };
                 readonly minNoticeHours: { readonly column: 'minNoticeHours' };
-                readonly name: { readonly column: 'name' };
                 readonly paymentDeadlineHours: { readonly column: 'paymentDeadlineHours' };
-                readonly phone: { readonly column: 'phone' };
                 readonly reviewDeadlineHours: { readonly column: 'reviewDeadlineHours' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
               };
