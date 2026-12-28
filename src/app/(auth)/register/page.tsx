@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Cormorant_Garamond } from "next/font/google";
@@ -9,7 +10,7 @@ import { useForm } from "react-hook-form";
 import { RegisterSchema, RegisterData } from "@/lib/validations/auth/register";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { RegisterCustomerAction } from "@/lib/auth/actions";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 
 const cormorant = Cormorant_Garamond({
@@ -21,8 +22,14 @@ const labelClass = "text-xs uppercase tracking-widest text-[#8a7226]";
 const inputClass =
   "h-11 bg-[#fcfafa] focus-visible:border-[#a68f2e] focus-visible:ring-[#a68f2e]/30";
 
-export default function Register() {
+function RegisterContent() {
   const route = useRouter();
+  const searchParams = useSearchParams();
+  const rawDate = searchParams.get("date");
+  const bookingDate =
+    rawDate && /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : null;
+  const loginHref = bookingDate ? `/login?date=${bookingDate}` : "/login";
+
   const { register, handleSubmit, setError, formState: { errors } } = useForm<RegisterData>({
     resolver: zodResolver(RegisterSchema)
   });
@@ -45,7 +52,7 @@ export default function Register() {
     }
 
     toast.success("Conta criada com sucesso!");
-    route.push("/login");
+    route.push(loginHref);
   };
 
   return (
@@ -205,7 +212,7 @@ export default function Register() {
           <p className="mt-6 text-center text-xs text-neutral-600">
             Já tem uma conta?{" "}
             <Link
-              href="/login"
+              href={loginHref}
               className="font-semibold text-[#8a7226] transition-colors hover:text-[#a68f2e]"
             >
               Iniciar Sessão
@@ -240,5 +247,13 @@ export default function Register() {
         </div>
       </section>
     </main>
+  );
+}
+
+export default function Register() {
+  return (
+    <Suspense>
+      <RegisterContent />
+    </Suspense>
   );
 }
