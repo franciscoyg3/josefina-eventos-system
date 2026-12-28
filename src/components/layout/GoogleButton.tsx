@@ -2,11 +2,11 @@
 
 import { GoogleSignIn } from "@/lib/auth/actions";
 
-export function GoogleButton() {
+export function GoogleButton({ bookingDate }: { bookingDate?: string | null }) {
   return (
     <button
       type="button"
-      onClick={() => GoogleSignIn()}
+      onClick={() => GoogleSignIn(bookingDate)}
       className="flex h-10 w-full items-center justify-center gap-3 my-3 rounded-lg border border-[#dadce0] bg-white px-3 text-sm font-medium text-[#3c4043] transition hover:bg-[#f8f9fa] hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-[#4285F4]/40 active:bg-[#f1f3f4] disabled:cursor-not-allowed disabled:opacity-60"
     >
       <svg
