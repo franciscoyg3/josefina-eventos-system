@@ -32,7 +32,7 @@ const roleNotice = {
     title: "Inicie sessão para reservar",
     message:
       "Consulte as datas livres abaixo e inicie sessão para enviar o seu pedido de reserva.",
-    href: "/login?callbackUrl=%2Freservations",
+    href: "/login",
     cta: "Iniciar sessão",
   },
 } as const;

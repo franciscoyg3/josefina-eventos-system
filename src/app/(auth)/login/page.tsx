@@ -1,7 +1,9 @@
 "use client";
 
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Cormorant_Garamond } from "next/font/google";
 import { Field, FieldGroup, FieldLabel, FieldSet } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -20,13 +22,16 @@ const labelClass = "text-xs uppercase tracking-widest text-[#8a7226]";
 const inputClass =
   "h-11 bg-[#fcfafa] focus-visible:border-[#a68f2e] focus-visible:ring-[#a68f2e]/30";
 
-export default function Login() {
+function LoginContent() {
+  const searchParams = useSearchParams();
+  const bookingDate = searchParams.get("date");
+
   const { register, handleSubmit, setError, formState: { errors } } = useForm<LoginData>({
     resolver: zodResolver(LoginSchema),
   });
 
   const loginSubmitHandler = async (data: LoginData) => {
-    const result = await LoginAction(data);
+    const result = await LoginAction(data, bookingDate);
     if (result?.error) {
       setError("password", { message: result.error })
     }
@@ -139,12 +144,16 @@ export default function Login() {
               Entrar
             </button>
           </form>
-          <GoogleButton />
+          <GoogleButton bookingDate={bookingDate} />
 
           <p className="mt-6 text-center text-xs text-neutral-600">
             Ainda não tem uma conta?{" "}
             <Link
-              href="/register"
+              href={
+                bookingDate && /^\d{4}-\d{2}-\d{2}$/.test(bookingDate)
+                  ? `/register?date=${bookingDate}`
+                  : "/register"
+              }
               className="font-semibold text-[#8a7226] transition-colors hover:text-[#a68f2e]"
             >
               Cadastrar
@@ -153,5 +162,13 @@ export default function Login() {
         </div>
       </section>
     </main>
+  );
+}
+
+export default function Login() {
+  return (
+    <Suspense>
+      <LoginContent />
+    </Suspense>
   );
 }

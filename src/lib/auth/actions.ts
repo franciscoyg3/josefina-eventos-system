@@ -20,9 +20,24 @@ export async function RegisterCustomerAction(
   return { success: "Conta criada com sucesso!" };
 }
 
-export async function LoginAction (data: { email: string; password: string }) {
+const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function getPostLoginRedirect(bookingDate?: string | null) {
+  if (bookingDate && DATE_KEY_RE.test(bookingDate)) {
+    return `/customer/bookings/new?date=${bookingDate}`;
+  }
+  return "/customer/calendar";
+}
+
+export async function LoginAction(
+  data: { email: string; password: string },
+  bookingDate?: string | null,
+) {
   try {
-    await signIn("credentials", { ...data, redirectTo: "/customer/calendar" });
+    await signIn("credentials", {
+      ...data,
+      redirectTo: getPostLoginRedirect(bookingDate),
+    });
   } catch (error) {
     if (error instanceof AuthError) {
       return { error: "Email ou palavra-passe incorretos" };
@@ -31,8 +46,8 @@ export async function LoginAction (data: { email: string; password: string }) {
   }
 }
 
-export async function GoogleSignIn () {
-  await signIn("google", { redirectTo: "/customer/calendar" });
+export async function GoogleSignIn(bookingDate?: string | null) {
+  await signIn("google", { redirectTo: getPostLoginRedirect(bookingDate) });
 }
 
 export async function LogoutAction () {

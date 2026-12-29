@@ -92,6 +92,7 @@ export default function AvailabilityCalendar({
   const selectedState = selected ? getState(selected) : null;
 
   const bookingPath = `/customer/bookings/new?date=${selected}`;
+  const bookingDateGuest = `${selected}`;
   const isCustomer = mode === "customer" || userRole === "customer";
   const isAdmin = mode !== "customer" && userRole === "admin";
   const bookingAction = isCustomer
@@ -112,7 +113,7 @@ export default function AvailabilityCalendar({
           description:
             "Inicie sessão para pedir a reserva deste dia. Respondemos ao pedido em 24 horas.",
           label: "Iniciar sessão e reservar",
-          href: `/login?callbackUrl=${encodeURIComponent(bookingPath)}`,
+          href: `/login?date=${bookingDateGuest}`,
         };
 
   return (

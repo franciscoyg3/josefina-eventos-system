@@ -78,7 +78,7 @@ export default function ServicesManager({
     handleSubmit,
     reset,
     setError,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, isDirty },
   } = useForm<ServiceData>({
     resolver: zodResolver(ServiceSchema),
     defaultValues: toFormValues(null),
@@ -441,14 +441,14 @@ export default function ServicesManager({
               <Button
                 type="button"
                 variant="outline"
-                disabled={isSubmitting}
+                disabled={!isDirty || isSubmitting}
                 onClick={() => setEditing(null)}
               >
                 Cancelar
               </Button>
               <Button
                 type="submit"
-                disabled={isSubmitting}
+                disabled={!isDirty || isSubmitting}
                 className="bg-[#8a7226] text-white hover:bg-[#a68f2e]"
               >
                 {isSubmitting ? "A guardar..." : "Guardar serviço"}

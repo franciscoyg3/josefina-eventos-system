@@ -29,7 +29,7 @@ export default function SettingsForm({
     handleSubmit,
     reset,
     setError,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, isDirty },
   } = useForm<PlaceInfoData>({
     resolver: zodResolver(PlaceInfoSchema),
     defaultValues: initialSettings,
@@ -168,7 +168,7 @@ export default function SettingsForm({
         <Button
           type="button"
           variant="outline"
-          disabled={isSubmitting}
+          disabled={!isDirty || isSubmitting}
           className="h-10"
           onClick={() => {
             reset(initialSettings);
@@ -178,7 +178,7 @@ export default function SettingsForm({
         </Button>
         <Button
           type="submit"
-          disabled={isSubmitting}
+          disabled={!isDirty || isSubmitting}
           className="h-10 bg-[#8a7226] text-white hover:bg-[#a68f2e]"
         >
           {isSubmitting ? "A guardar..." : "Guardar alterações"}
