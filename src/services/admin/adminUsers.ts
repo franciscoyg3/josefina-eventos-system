@@ -1,5 +1,6 @@
 import "server-only";
 import crypto from "node:crypto";
+import bcrypt from "bcryptjs";
 import { auth } from "@/auth";
 import { db } from "@/prisma/db";
 import {
@@ -99,6 +100,74 @@ export async function inviteAdminService(
       invitedAt: new Date().toISOString(),
     });
   }
+
+  return { success: true };
+}
+
+function hashInviteToken(rawToken: string) {
+  return crypto.createHash("sha256").update(rawToken).digest("hex");
+}
+
+async function resolveValidInvite(rawToken: string) {
+  const tokenHash = hashInviteToken(rawToken);
+  const record = await db.orm.public.passwordResetTokens
+    .whereUnique({ tokenHash })
+    .select("id", "userId", "expiresAt", "usedAt")
+    .first();
+
+  if (!record || record.usedAt || record.expiresAt < new Date()) {
+    return { valid: false as const, error: "Este convite é inválido ou já expirou." };
+  }
+
+  const user = await db.orm.public.users
+    .whereUnique({ id: record.userId })
+    .select("id", "email", "role", "password")
+    .first();
+
+  if (!user || user.role !== "admin") {
+    return { valid: false as const, error: "Convite inválido." };
+  }
+
+  if (user.password) {
+    return { valid: false as const, error: "Este convite já foi utilizado." };
+  }
+
+  return { valid: true as const, recordId: record.id, user };
+}
+
+export async function validateAdminInviteTokenService(rawToken: string) {
+  const result = await resolveValidInvite(rawToken);
+  if (!result.valid) {
+    return { valid: false as const, error: result.error };
+  }
+  return { valid: true as const, email: result.user.email };
+}
+
+export async function acceptAdminInviteService({
+  token,
+  name,
+  password,
+}: {
+  token: string;
+  name: string;
+  password: string;
+}): Promise<{ success: true } | { error: string }> {
+  const result = await resolveValidInvite(token);
+  if (!result.valid) {
+    return { error: result.error };
+  }
+
+  const passwordHash = await bcrypt.hash(password, 12);
+
+  await db.transaction(async (tx) => {
+    await tx.orm.public.users
+      .where({ id: result.user.id })
+      .update({ name, password: passwordHash });
+
+    await tx.orm.public.passwordResetTokens
+      .where({ id: result.recordId })
+      .update({ usedAt: new Date() });
+  });
 
   return { success: true };
 }
