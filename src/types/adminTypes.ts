@@ -55,7 +55,7 @@ export type AdminUser = {
   name: string;
   email: string;
   status: "ACTIVE" | "INVITED";
-  lastLogin?: string; // ISO
+  creationDate: string; // ISO
 };
 
 export type AdminService = {

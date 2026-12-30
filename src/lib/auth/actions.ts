@@ -2,8 +2,22 @@
 
 import { z } from "zod";
 import { RegisterSchema, RegisterData } from "@/lib/validations/auth/register";
+import { EmailSchema, type InputData } from "@/lib/validations/auth/email";
+import {
+  ResetPasswordSchema,
+  type ResetPasswordData,
+} from "@/lib/validations/auth/resetPassword";
+import {
+  AcceptInviteSchema,
+  AcceptInviteData,
+} from "@/lib/validations/auth/acceptInvite";
 import type { RegisterResult } from "@/services/auth/register";
 import { createCustomerService } from "@/services/auth/register";
+import {
+  requestPasswordResetService,
+  resetPasswordService,
+} from "@/services/auth/resetPassword";
+import { acceptAdminInviteService } from "@/services/admin/adminUsers";
 import { AuthError } from "next-auth";
 import { signIn, signOut } from "@/auth";
 
@@ -52,4 +66,42 @@ export async function GoogleSignIn(bookingDate?: string | null) {
 
 export async function LogoutAction () {
   await signOut({ redirectTo: "/login" });
+}
+
+export async function AcceptInviteAction(formData: AcceptInviteData) {
+  const parsed = AcceptInviteSchema.safeParse(formData);
+  if (!parsed.success) {
+    return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
+  }
+
+  const result = await acceptAdminInviteService(parsed.data);
+  if ("error" in result) {
+    return { error: result.error };
+  }
+
+  return { success: "Conta ativada com sucesso!" };
+}
+
+export async function ForgotPasswordAction(formData: InputData) {
+  const parsed = EmailSchema.safeParse(formData);
+  if (!parsed.success) {
+    return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
+  }
+
+  await requestPasswordResetService(parsed.data.email);
+  return { success: true };
+}
+
+export async function ResetPasswordAction(formData: ResetPasswordData) {
+  const parsed = ResetPasswordSchema.safeParse(formData);
+  if (!parsed.success) {
+    return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
+  }
+
+  const result = await resetPasswordService(parsed.data);
+  if ("error" in result) {
+    return { error: result.error };
+  }
+
+  return { success: "Palavra-passe redefinida com sucesso!" };
 }

@@ -38,12 +38,25 @@ import {
   AvailableServiceEmail,
   availableServiceSubject,
 } from "@/emails/templates/admin/availableServiceEmail";
+import {
+  InviteAdminEmail,
+  inviteAdminSubject,
+} from "@/emails/templates/admin/inviteAdminEmail";
+import {
+  AdminInviteNotificationEmail,
+  adminInviteNotificationSubject,
+} from "@/emails/templates/admin/adminInviteNotificationEmail";
+import {
+  ResetPasswordEmail,
+  resetPasswordSubject,
+} from "@/emails/templates/resetPasswordEmail";
 
 const appUrl = process.env.AUTH_URL!;
 const profileUrl = process.env.AUTH_URL! + "/customer/profile";
 const bookingsUrl = process.env.AUTH_URL! + "/customer/bookings";
 const adminServicesUrl = process.env.AUTH_URL! + "/admin/services";
 const adminReservationsUrl = process.env.AUTH_URL! + "/admin/reservations";
+const adminUsersUrl = process.env.AUTH_URL! + "/admin/users";
 
 type NotifyPersonalDataChangeProps = {
   customerName: string;
@@ -335,5 +348,66 @@ export async function notifyNewBookingRequest({
         reservationsUrl={adminReservationsUrl}
       />
     ),
+  });
+}
+
+export async function notifyAdminInvite({
+  email,
+  token,
+  invitedByName,
+}: {
+  email: string;
+  token: string;
+  invitedByName?: string;
+}) {
+  const inviteUrl = `${appUrl}/accept-invite?token=${encodeURIComponent(token)}`;
+  return await sendEmail({
+    to: email,
+    subject: inviteAdminSubject,
+    react: (
+      <InviteAdminEmail inviteUrl={inviteUrl} invitedByName={invitedByName} />
+    ),
+  });
+}
+
+export async function notifyAdminInviteSent({
+  adminName,
+  email,
+  invitedEmail,
+  invitedAt,
+}: {
+  adminName: string;
+  email: string;
+  invitedEmail: string;
+  invitedAt: string;
+}) {
+  return await sendEmail({
+    to: email,
+    subject: adminInviteNotificationSubject,
+    react: (
+      <AdminInviteNotificationEmail
+        adminName={adminName}
+        invitedEmail={invitedEmail}
+        invitedAt={invitedAt}
+        usersUrl={adminUsersUrl}
+      />
+    ),
+  });
+}
+
+export async function notifyPasswordReset({
+  name,
+  email,
+  token,
+}: {
+  name: string;
+  email: string;
+  token: string;
+}) {
+  const resetUrl = `${appUrl}/reset-password?token=${encodeURIComponent(token)}`;
+  return await sendEmail({
+    to: email,
+    subject: resetPasswordSubject,
+    react: <ResetPasswordEmail name={name} resetUrl={resetUrl} />,
   });
 }

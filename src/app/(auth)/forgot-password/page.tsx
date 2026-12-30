@@ -7,16 +7,26 @@ import { Input } from "@/components/ui/input";
 import { useForm } from "react-hook-form";
 import { InputData, EmailSchema } from "@/lib/validations/auth/email";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { ForgotPasswordAction } from "@/lib/auth/actions";
 
 export default function ForgotPassword() {
-  const { register, handleSubmit, formState: { errors } } = useForm<InputData>({
-    resolver: zodResolver(EmailSchema)
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<InputData>({
+    resolver: zodResolver(EmailSchema),
   });
   const [sent, setSent] = useState(false);
 
-  function ForgotPasswordSubmitHandler(data: InputData) {
+  async function ForgotPasswordSubmitHandler(data: InputData) {
+    const result = await ForgotPasswordAction(data);
+    if ("fieldErrors" in result && result.fieldErrors?.email?.[0]) {
+      setError("email", { message: result.fieldErrors.email[0] });
+      return;
+    }
     setSent(true);
-    console.log(data);
   }
 
   return (
@@ -77,9 +87,12 @@ export default function ForgotPassword() {
 
             <button
               type="submit"
-              className="mt-4 h-11 w-full rounded-md bg-[#8a7226] text-sm font-medium text-white transition-colors duration-300 hover:bg-[#a68f2e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a68f2e]"
+              disabled={isSubmitting}
+              className="mt-4 h-11 w-full rounded-md bg-[#8a7226] text-sm font-medium text-white transition-colors duration-300 hover:bg-[#a68f2e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a68f2e] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Enviar instruções de redefinição
+              {isSubmitting
+                ? "A enviar..."
+                : "Enviar instruções de redefinição"}
             </button>
           </form>
         )}
