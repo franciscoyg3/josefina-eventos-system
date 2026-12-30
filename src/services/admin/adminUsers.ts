@@ -17,7 +17,7 @@ export async function getAdminUsersService(): Promise<AdminUser[]> {
 
   const rows = await db.orm.public.users
     .where({ role: "admin" })
-    .select("id", "name", "email", "password", "updatedAt")
+    .select("id", "name", "email", "password", "createdAt")
     .all();
 
   return rows
@@ -28,7 +28,7 @@ export async function getAdminUsersService(): Promise<AdminUser[]> {
         name: u.name,
         email: u.email,
         status: isActive ? "ACTIVE" : "INVITED",
-        lastLogin: isActive ? u.updatedAt.toISOString() : undefined,
+        creationDate: u.createdAt.toISOString(),
       };
     })
     .sort((a, b) => {
