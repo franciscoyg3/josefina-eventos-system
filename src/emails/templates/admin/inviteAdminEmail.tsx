@@ -41,7 +41,7 @@ export function InviteAdminEmail({
 
       <Text style={paragraphStyle}>
         {invitedByName
-          ? `${invitedByName} convidou-o(a) para fazer parte da equipa de administração da Josefina Eventos.`
+          ? `O ${invitedByName} convidou-o(a) para fazer parte da equipa de administração da Josefina Eventos.`
           : "Foi convidado(a) para fazer parte da equipa de administração da Josefina Eventos."}
       </Text>
 
