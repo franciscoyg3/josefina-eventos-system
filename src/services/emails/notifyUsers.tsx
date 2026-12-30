@@ -46,6 +46,10 @@ import {
   AdminInviteNotificationEmail,
   adminInviteNotificationSubject,
 } from "@/emails/templates/admin/adminInviteNotificationEmail";
+import {
+  ResetPasswordEmail,
+  resetPasswordSubject,
+} from "@/emails/templates/resetPasswordEmail";
 
 const appUrl = process.env.AUTH_URL!;
 const profileUrl = process.env.AUTH_URL! + "/customer/profile";
@@ -388,5 +392,22 @@ export async function notifyAdminInviteSent({
         usersUrl={adminUsersUrl}
       />
     ),
+  });
+}
+
+export async function notifyPasswordReset({
+  name,
+  email,
+  token,
+}: {
+  name: string;
+  email: string;
+  token: string;
+}) {
+  const resetUrl = `${appUrl}/reset-password?token=${encodeURIComponent(token)}`;
+  return await sendEmail({
+    to: email,
+    subject: resetPasswordSubject,
+    react: <ResetPasswordEmail name={name} resetUrl={resetUrl} />,
   });
 }
