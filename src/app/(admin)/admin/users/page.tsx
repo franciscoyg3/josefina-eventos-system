@@ -28,7 +28,7 @@ async function UsersContent() {
               Estado
             </th>
             <th scope="col" className="px-4 py-3 font-medium">
-              Último acesso
+              Criado em
             </th>
           </tr>
         </thead>
@@ -75,9 +75,7 @@ async function UsersContent() {
                 </span>
               </td>
               <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
-                {user.lastLogin
-                  ? formatDateTime(user.lastLogin)
-                  : "Ainda não entrou"}
+                {formatDateTime(user.creationDate)}
               </td>
             </tr>
           ))}
