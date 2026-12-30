@@ -2,8 +2,13 @@
 
 import { z } from "zod";
 import { RegisterSchema, RegisterData } from "@/lib/validations/auth/register";
+import {
+  AcceptInviteSchema,
+  AcceptInviteData,
+} from "@/lib/validations/auth/acceptInvite";
 import type { RegisterResult } from "@/services/auth/register";
 import { createCustomerService } from "@/services/auth/register";
+import { acceptAdminInviteService } from "@/services/admin/adminUsers";
 import { AuthError } from "next-auth";
 import { signIn, signOut } from "@/auth";
 
@@ -52,4 +57,18 @@ export async function GoogleSignIn(bookingDate?: string | null) {
 
 export async function LogoutAction () {
   await signOut({ redirectTo: "/login" });
+}
+
+export async function AcceptInviteAction(formData: AcceptInviteData) {
+  const parsed = AcceptInviteSchema.safeParse(formData);
+  if (!parsed.success) {
+    return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
+  }
+
+  const result = await acceptAdminInviteService(parsed.data);
+  if ("error" in result) {
+    return { error: result.error };
+  }
+
+  return { success: "Conta ativada com sucesso!" };
 }
