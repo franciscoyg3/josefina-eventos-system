@@ -2,6 +2,10 @@ import "server-only";
 import crypto from "node:crypto";
 import { auth } from "@/auth";
 import { db } from "@/prisma/db";
+import {
+  notifyAdminInvite,
+  notifyAdminInviteSent,
+} from "@/services/emails/notifyUsers";
 import type { AdminUser } from "@/types/adminTypes";
 
 export async function getAdminUsersService(): Promise<AdminUser[]> {
@@ -76,6 +80,25 @@ export async function inviteAdminService(
       expiresAt,
     });
   });
+
+  const emailResult = await notifyAdminInvite({
+    email: normalizedEmail,
+    token: rawToken,
+    invitedByName: session.user.name ?? undefined,
+  });
+
+  if (!emailResult.success) {
+    return { error: emailResult.error };
+  }
+
+  if (session.user.email) {
+    await notifyAdminInviteSent({
+      adminName: session.user.name ?? "Administrador",
+      email: session.user.email,
+      invitedEmail: normalizedEmail,
+      invitedAt: new Date().toISOString(),
+    });
+  }
 
   return { success: true };
 }
